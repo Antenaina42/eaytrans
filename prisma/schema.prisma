@@ -348,6 +348,38 @@ model PickupAssignment {
   @@map("pickup_assignments")
 }
 
+enum PickupScheduleStatus {
+  OPEN
+  FULL
+  COMPLETED
+  CANCELLED
+}
+
+model PickupSchedule {
+  id             String               @id @default(cuid())
+  title          String
+  city           String
+  postalCode     String?
+  region         String?
+  meetingPoint   String               @db.Text
+  collectionDate DateTime
+  startTime      String
+  endTime        String
+  driverName     String?
+  contactPhone   String?
+  notes          String?              @db.Text
+  status         PickupScheduleStatus @default(OPEN)
+  isPublished    Boolean              @default(true)
+  isDemo         Boolean              @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([collectionDate])
+  @@index([isPublished, status])
+  @@map("pickup_schedules")
+}
+
 // ============================================
 // ENTREPÔT
 // ============================================

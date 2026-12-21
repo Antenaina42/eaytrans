@@ -345,7 +345,7 @@ export function AdminFinancesClient({ initialData }: FinancesClientProps) {
                         <Button
                           variant="ghost"
                           size="sm"
-                          render={<a href={`/api/documents/invoice/${inv.id}`} target="_blank" rel="noreferrer" />}
+                          render={<a href={`/api/documents/invoice/${inv.id}?download=1`} target="_blank" rel="noreferrer" />}
                           title="Télécharger PDF"
                           className="h-8 w-8 p-0"
                         >

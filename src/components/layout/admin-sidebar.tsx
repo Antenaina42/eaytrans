@@ -61,7 +61,7 @@ const ADMIN_GROUPS: AdminNavGroup[] = [
         badgeKey: "pending",
       },
       {
-        label: "Collectes & Cartes",
+        label: "Collectes & Programme",
         href: "/admin/collectes",
         icon: MapPin,
         permission: "pickups:read",

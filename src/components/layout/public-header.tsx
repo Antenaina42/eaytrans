@@ -19,6 +19,7 @@ import { isStaffRole } from "@/lib/permissions";
 
 const NAV_LINKS = [
   { label: "Accueil", href: "/" },
+  { label: "Programme collectes", href: "/#collectes" },
   { label: "Nos services", href: "/services" },
   { label: "Comment ça marche ?", href: "/fonctionnement" },
   { label: "Nos tarifs", href: "/tarifs" },

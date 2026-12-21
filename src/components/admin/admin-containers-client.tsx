@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { formatVolume, formatWeight, formatDate } from "@/lib/utils";
+import { CONTAINER_TYPE_META } from "@/lib/constants";
 
 interface ContainersClientProps {
   initialContainers: any[];
@@ -40,24 +41,24 @@ export function AdminContainersClient({
 
   // Create form state
   const [containerNumber, setContainerNumber] = useState("");
-  const [type, setType] = useState("TWENTY_FOOT");
+  const [type, setType] = useState("TWENTY_FT");
   const [capacityM3, setCapacityM3] = useState("33.2");
-  const [maxWeightKg, setMaxWeightKg] = useState("28000");
+  const [maxWeightKg, setMaxWeightKg] = useState("21700");
   const [departurePort, setDeparturePort] = useState("Port du Havre (FRLEH)");
   const [arrivalPort, setArrivalPort] = useState("Port de Toamasina (MGTMM)");
   const [targetDepartureDate, setTargetDepartureDate] = useState("");
 
   const handleTypeChange = (selectedType: string) => {
     setType(selectedType);
-    if (selectedType === "TWENTY_FOOT") {
+    if (selectedType === "TWENTY_FT") {
       setCapacityM3("33.2");
-      setMaxWeightKg("28000");
-    } else if (selectedType === "FORTY_FOOT") {
+      setMaxWeightKg("21700");
+    } else if (selectedType === "FORTY_FT") {
       setCapacityM3("67.7");
-      setMaxWeightKg("28750");
-    } else if (selectedType === "FORTY_FOOT_HC") {
-      setCapacityM3("76.4");
-      setMaxWeightKg("28600");
+      setMaxWeightKg("26680");
+    } else if (selectedType === "FORTY_FT_HC") {
+      setCapacityM3("76.3");
+      setMaxWeightKg("26580");
     }
   };
 
@@ -202,13 +203,9 @@ export function AdminContainersClient({
                         {container.containerNumber}
                       </h3>
                       <span className="text-[11px] text-slate-400 block">
-                        {container.type === "TWENTY_FOOT"
-                          ? "20' Standard Dry"
-                          : container.type === "FORTY_FOOT"
-                          ? "40' Standard Dry"
-                          : container.type === "FORTY_FOOT_HC"
-                          ? "40' High Cube"
-                          : "Conteneur Spécial"}
+                        {(CONTAINER_TYPE_META as Record<string, { label: string }>)[container.type]?.label ||
+                          container.customTypeName ||
+                          "Conteneur Spécial"}
                       </span>
                     </div>
                   </div>
@@ -295,8 +292,14 @@ export function AdminContainersClient({
                 <Button
                   variant="outline"
                   size="sm"
-                  render={<a href={`/api/documents/manifest/${container.id}`} target="_blank" rel="noreferrer" />}
-                  className="text-xs h-8 px-2.5 gap-1.5"
+                  render={
+                    <a
+                      href={`/api/documents/container-manifest/${container.id}?download=1`}
+                      target="_blank"
+                      rel="noreferrer"
+                    />
+                  }
+                  className="shrink-0 text-xs h-8 px-3 gap-1.5"
                   title="Télécharger le manifeste de chargement PDF"
                 >
                   <FileSpreadsheet className="w-3.5 h-3.5 text-slate-600" />
@@ -306,10 +309,10 @@ export function AdminContainersClient({
                 <Button
                   size="sm"
                   render={<Link href={`/admin/conteneurs/${container.id}`} />}
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs h-8 gap-1.5 font-semibold"
+                  className="flex-1 min-w-0 justify-center bg-blue-600 hover:bg-blue-700 text-white text-xs h-8 px-3 gap-1.5 font-semibold"
                 >
-                  Gérer & Vue 3D
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <span className="truncate">Gérer &amp; Vue 3D</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                 </Button>
               </div>
             </div>
@@ -374,9 +377,9 @@ export function AdminContainersClient({
                   onChange={(e) => handleTypeChange(e.target.value)}
                   className="w-full text-xs font-medium border border-slate-200 rounded-lg p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
                 >
-                  <option value="TWENTY_FOOT">20 Pieds Standard (33.2 m³ — 28 000 kg max)</option>
-                  <option value="FORTY_FOOT">40 Pieds Standard (67.7 m³ — 28 750 kg max)</option>
-                  <option value="FORTY_FOOT_HC">40 Pieds High Cube (76.4 m³ — 28 600 kg max)</option>
+                  <option value="TWENTY_FT">20 Pieds Standard (33.2 m³ — 21 700 kg max)</option>
+                  <option value="FORTY_FT">40 Pieds Standard (67.7 m³ — 26 680 kg max)</option>
+                  <option value="FORTY_FT_HC">40 Pieds High Cube (76.3 m³ — 26 580 kg max)</option>
                   <option value="CUSTOM">Format Personnalisé</option>
                 </select>
               </div>

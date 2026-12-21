@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { hasPermission, isStaffRole } from "@/lib/permissions";
-import { toNumber } from "@/lib/utils";
+import { serializePrisma, toNumber } from "@/lib/utils";
 import { AdminPickupsClient } from "@/components/admin/admin-pickups-client";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ export default async function AdminCollectesPage() {
     redirect("/admin/dashboard");
   }
 
-  const [rawPickups, agents] = await Promise.all([
+  const [rawPickups, agents, rawSchedules] = await Promise.all([
     prisma.pickupRequest.findMany({
       orderBy: { createdAt: "desc" },
       include: {
@@ -41,6 +41,9 @@ export default async function AdminCollectesPage() {
       },
       select: { id: true, firstName: true, lastName: true, phone: true },
     }),
+    prisma.pickupSchedule.findMany({
+      orderBy: { collectionDate: "asc" },
+    }),
   ]);
 
   const pickups = rawPickups.map((p) => ({
@@ -57,8 +60,6 @@ export default async function AdminCollectesPage() {
     contactPhone: p.contactPhone,
     preferredDate: p.preferredDate?.toISOString() ?? null,
     preferredSlot: p.preferredSlot,
-    latitude: p.latitude !== null ? toNumber(p.latitude) : null,
-    longitude: p.longitude !== null ? toNumber(p.longitude) : null,
     status: p.status,
     isDemo: p.isDemo,
     assignedAgent: p.assignments[0]?.agent ?? null,
@@ -68,14 +69,21 @@ export default async function AdminCollectesPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold text-[#0F2B5B]">
-          Gestion des collectes &amp; Tournées France
+          Gestion des Collectes &amp; Programmes de Tournée
         </h1>
         <p className="text-sm text-slate-600">
-          Visualisation géographique des enlèvements, planification et affectation des chauffeurs.
+          Planifiez vos dates et lieux de collecte publiés sur le site vitrine, et gérez les demandes d&apos;enlèvement clients.
         </p>
       </div>
 
-      <AdminPickupsClient initialPickups={pickups} agents={agents} />
+      <AdminPickupsClient
+        initialPickups={pickups}
+        initialSchedules={rawSchedules.map((s) => ({
+          ...s,
+          collectionDate: s.collectionDate.toISOString(),
+        }))}
+        agents={agents}
+      />
     </div>
   );
 }

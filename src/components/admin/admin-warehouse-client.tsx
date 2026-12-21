@@ -14,6 +14,7 @@ import {
   Calendar,
   Eye,
   FileText,
+  FileDown,
   Boxes,
   Plus,
 } from "lucide-react";
@@ -46,6 +47,7 @@ export function AdminWarehouseClient({
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+  const [receivedParcelId, setReceivedParcelId] = useState<string | null>(null);
 
   // Form fields
   const [warehouseId, setWarehouseId] = useState(warehouses[0]?.id || "");
@@ -60,14 +62,15 @@ export function AdminWarehouseClient({
 
   const openReceptionModal = (parcel: any) => {
     setSelectedParcel(parcel);
-    setLengthCm(parcel.declaredLengthCm?.toString() || "");
-    setWidthCm(parcel.declaredWidthCm?.toString() || "");
-    setHeightCm(parcel.declaredHeightCm?.toString() || "");
-    setWeightKg(parcel.declaredWeightKg?.toString() || "");
+    setLengthCm((parcel.lengthCm ?? parcel.declaredLengthCm)?.toString() || "");
+    setWidthCm((parcel.widthCm ?? parcel.declaredWidthCm)?.toString() || "");
+    setHeightCm((parcel.heightCm ?? parcel.declaredHeightCm)?.toString() || "");
+    setWeightKg((parcel.weightKg ?? parcel.declaredWeightKg)?.toString() || "");
     setCondition("BON_ETAT");
     setObservations("");
     setErrorMsg("");
     setSuccessMsg("");
+    setReceivedParcelId(null);
     setModalOpen(true);
   };
 
@@ -105,15 +108,10 @@ export function AdminWarehouseClient({
         throw new Error(data.error || "Erreur lors de l'enregistrement");
       }
 
-      setSuccessMsg("Colis réceptionné et enregistré avec succès !");
+      setSuccessMsg("Colis réceptionné et enregistré avec succès ! L'attestation PDF signée est prête.");
+      setReceivedParcelId(selectedParcel.id);
       setAwaitingParcels((prev) => prev.filter((p) => p.id !== selectedParcel.id));
       setReceptions((prev) => [data, ...prev]);
-
-      setTimeout(() => {
-        setModalOpen(false);
-        setSelectedParcel(null);
-        setSuccessMsg("");
-      }, 1200);
     } catch (err: any) {
       setErrorMsg(err.message || "Une erreur est survenue");
     } finally {
@@ -124,9 +122,10 @@ export function AdminWarehouseClient({
   // Filtered lists
   const filteredAwaiting = awaitingParcels.filter((p) => {
     const term = search.toLowerCase();
+    const label = (p.name || p.title || "").toLowerCase();
     return (
       p.reference.toLowerCase().includes(term) ||
-      p.title.toLowerCase().includes(term) ||
+      label.includes(term) ||
       p.clientProfile?.user?.lastName?.toLowerCase().includes(term) ||
       p.clientProfile?.user?.firstName?.toLowerCase().includes(term)
     );
@@ -134,9 +133,10 @@ export function AdminWarehouseClient({
 
   const filteredReceptions = receptions.filter((r) => {
     const term = search.toLowerCase();
+    const parcelLabel = (r.parcel?.name || r.parcel?.title || "").toLowerCase();
     const matchesSearch =
       r.parcel?.reference.toLowerCase().includes(term) ||
-      r.parcel?.title.toLowerCase().includes(term) ||
+      parcelLabel.includes(term) ||
       r.parcel?.clientProfile?.user?.lastName?.toLowerCase().includes(term);
 
     const matchesWarehouse =
@@ -324,7 +324,7 @@ export function AdminWarehouseClient({
                         {parcel.reference}
                       </td>
                       <td className="py-3.5 px-4 font-medium text-slate-900">
-                        {parcel.title}
+                        {parcel.name || parcel.title}
                         <div className="text-xs text-slate-400 capitalize">
                           {parcel.category?.toLowerCase()}
                         </div>
@@ -334,14 +334,14 @@ export function AdminWarehouseClient({
                         {parcel.clientProfile?.user?.lastName}
                       </td>
                       <td className="py-3.5 px-4 text-slate-600">
-                        {parcel.declaredLengthCm}×{parcel.declaredWidthCm}×
-                        {parcel.declaredHeightCm} cm
+                        {parcel.lengthCm ?? parcel.declaredLengthCm}×{parcel.widthCm ?? parcel.declaredWidthCm}×
+                        {parcel.heightCm ?? parcel.declaredHeightCm} cm
                         <div className="text-xs font-semibold text-slate-900">
-                          {formatWeight(parcel.declaredWeightKg)}
+                          {formatWeight(parcel.weightKg ?? parcel.declaredWeightKg)}
                         </div>
                       </td>
                       <td className="py-3.5 px-4 text-slate-700 font-mono text-xs">
-                        {formatVolume(parcel.declaredVolumeM3)}
+                        {formatVolume(parcel.volumeM3 ?? parcel.declaredVolumeM3)}
                       </td>
                       <td className="py-3.5 px-4">
                         <StatusBadge status={parcel.status} />
@@ -403,7 +403,7 @@ export function AdminWarehouseClient({
                           {rec.parcel?.reference}
                         </Link>
                         <div className="text-xs text-slate-700 font-medium">
-                          {rec.parcel?.title}
+                          {rec.parcel?.name || rec.parcel?.title}
                         </div>
                       </td>
                       <td className="py-3.5 px-4">
@@ -452,17 +452,17 @@ export function AdminWarehouseClient({
                           <Button
                             variant="ghost"
                             size="sm"
-                            render={<a href={`/api/documents/reception_receipt/${rec.parcelId}`} target="_blank" rel="noreferrer" />}
-                            title="Bon de réception PDF"
+                            render={<a href={`/api/documents/reception-slip/${rec.parcelId}?download=1`} target="_blank" rel="noreferrer" />}
+                            title="Attestation de prise en charge PDF (Signée)"
                             className="h-8 w-8 p-0"
                           >
-                            <FileText className="w-4 h-4 text-slate-600" />
+                            <FileText className="w-4 h-4 text-blue-600" />
                           </Button>
                           <Button
                             variant="ghost"
                             size="sm"
-                            render={<a href={`/api/documents/label/${rec.parcelId}`} target="_blank" rel="noreferrer" />}
-                            title="Étiquette de colis"
+                            render={<a href={`/api/documents/parcel-sheet/${rec.parcelId}?download=1`} target="_blank" rel="noreferrer" />}
+                            title="Fiche signalétique PDF"
                             className="h-8 w-8 p-0"
                           >
                             <Eye className="w-4 h-4 text-blue-600" />
@@ -543,7 +543,7 @@ export function AdminWarehouseClient({
                   Contrôle & Réception Entrepôt
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Colis <span className="font-mono font-semibold text-blue-600">{selectedParcel.reference}</span> — {selectedParcel.title}
+                  Colis <span className="font-mono font-semibold text-blue-600">{selectedParcel.reference}</span> — {selectedParcel.name || selectedParcel.title}
                 </p>
               </div>
               <button
@@ -562,9 +562,33 @@ export function AdminWarehouseClient({
             )}
 
             {successMsg && (
-              <div className="mt-4 p-3 rounded-xl bg-emerald-50 text-emerald-700 text-xs border border-emerald-200 flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
-                {successMsg}
+              <div className="mt-4 p-3 rounded-xl bg-emerald-50 text-emerald-800 text-xs border border-emerald-200 space-y-2.5">
+                <div className="flex items-center gap-2 font-semibold">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+                  <span>{successMsg}</span>
+                </div>
+                {receivedParcelId && (
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <a
+                      href={`/api/documents/reception-slip/${receivedParcelId}?download=1`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F2B5B] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#173d7e] shadow-xs"
+                    >
+                      <FileDown className="w-3.5 h-3.5" />
+                      Télécharger l&apos;attestation PDF (Signée)
+                    </a>
+                    <a
+                      href={`/api/documents/parcel-sheet/${receivedParcelId}?download=1`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-100"
+                    >
+                      <FileText className="w-3.5 h-3.5" />
+                      Fiche colis PDF
+                    </a>
+                  </div>
+                )}
               </div>
             )}
 
@@ -732,19 +756,24 @@ export function AdminWarehouseClient({
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => setModalOpen(false)}
+                  onClick={() => {
+                    setModalOpen(false);
+                    setReceivedParcelId(null);
+                  }}
                   disabled={submitting}
                   className="text-xs"
                 >
-                  Annuler
+                  {receivedParcelId ? "Fermer" : "Annuler"}
                 </Button>
-                <Button
-                  type="submit"
-                  disabled={submitting}
-                  className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold"
-                >
-                  {submitting ? "Enregistrement..." : "Valider la réception certifiée"}
-                </Button>
+                {!receivedParcelId && (
+                  <Button
+                    type="submit"
+                    disabled={submitting}
+                    className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold"
+                  >
+                    {submitting ? "Enregistrement..." : "Valider la réception certifiée"}
+                  </Button>
+                )}
               </div>
             </form>
           </div>

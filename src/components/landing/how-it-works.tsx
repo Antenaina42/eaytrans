@@ -16,7 +16,7 @@ const STEPS = [
     num: "02",
     title: "Choisissez le mode de réception",
     description:
-      "Optez pour l'enlèvement à votre adresse en France (localisation Google Maps) ou déposez directement vos marchandises dans notre entrepôt.",
+      "Optez pour l'enlèvement à votre adresse en France (selon nos programmes de collecte ou votre créneau souhaité) ou déposez directement vos marchandises dans notre entrepôt.",
     icon: Truck,
   },
   {

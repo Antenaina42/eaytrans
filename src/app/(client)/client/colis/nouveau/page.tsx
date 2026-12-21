@@ -1,29 +1,43 @@
 import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
-import { toNumber } from "@/lib/utils";
+import { serializePrisma, toNumber } from "@/lib/utils";
 import { NewParcelForm } from "@/components/client/new-parcel-form";
 
 export const dynamic = "force-dynamic";
 
-export default async function ClientNouveauColisPage() {
+export default async function ClientNouveauColisPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ scheduleId?: string }>;
+}) {
   const user = await getCurrentUser();
   if (!user || !user.clientProfileId) {
     redirect("/connexion");
   }
 
-  const [dbUser, settings, warehouse, defaultTariff] = await Promise.all([
-    prisma.user.findUnique({
-      where: { id: user.id },
-      include: { clientProfile: true },
-    }),
-    prisma.companySettings.findFirst(),
-    prisma.warehouse.findFirst({ where: { isActive: true } }),
-    prisma.tariff.findFirst({
-      where: { isActive: true },
-      orderBy: [{ isDefault: "desc" }, { createdAt: "asc" }],
-    }),
-  ]);
+  const { scheduleId } = await searchParams;
+
+  const [dbUser, settings, warehouse, defaultTariff, pickupSchedules] =
+    await Promise.all([
+      prisma.user.findUnique({
+        where: { id: user.id },
+        include: { clientProfile: true },
+      }),
+      prisma.companySettings.findFirst(),
+      prisma.warehouse.findFirst({ where: { isActive: true } }),
+      prisma.tariff.findFirst({
+        where: { isActive: true },
+        orderBy: [{ isDefault: "desc" }, { createdAt: "asc" }],
+      }),
+      prisma.pickupSchedule.findMany({
+        where: {
+          isPublished: true,
+          status: "OPEN",
+        },
+        orderBy: { collectionDate: "asc" },
+      }),
+    ]);
 
   const warehouseInfo = {
     name: warehouse?.name || settings?.companyName || "Entrepôt Exportation Plateforme France",
@@ -60,6 +74,11 @@ export default async function ClientNouveauColisPage() {
         defaultPostalCode={dbUser?.clientProfile?.postalCode || ""}
         defaultCity={dbUser?.clientProfile?.city || ""}
         warehouseInfo={warehouseInfo}
+        pickupSchedules={pickupSchedules.map((s) => ({
+          ...s,
+          collectionDate: s.collectionDate.toISOString(),
+        }))}
+        preselectedScheduleId={scheduleId || null}
         defaultTariff={
           defaultTariff
             ? {

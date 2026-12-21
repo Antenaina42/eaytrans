@@ -9,6 +9,7 @@ import {
   Box,
   Building2,
   Calculator,
+  Calendar,
   Camera,
   CheckCircle2,
   Clock,
@@ -22,11 +23,7 @@ import {
 import { toast } from "sonner";
 import { ParcelCategory, ReceptionMode } from "@/generated/prisma/enums";
 import { PARCEL_CATEGORY_META, PICKUP_TIME_SLOTS } from "@/lib/constants";
-import { calculateVolumeM3, formatCurrency, formatVolume } from "@/lib/utils";
-import {
-  GoogleMapsAddressPicker,
-  type AddressLocationValue,
-} from "@/components/shared/google-maps-picker";
+import { calculateVolumeM3, formatCurrency, formatDate, formatVolume } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -63,8 +60,6 @@ const formSchema = z
     pickupAccessInstructions: z.string().optional(),
     pickupPreferredDate: z.string().optional(),
     pickupPreferredSlot: z.string().optional(),
-    pickupLatitude: z.number().nullable().optional(),
-    pickupLongitude: z.number().nullable().optional(),
   })
   .superRefine((data, ctx) => {
     if (data.receptionMode === "HOME_PICKUP") {
@@ -124,6 +119,17 @@ export interface IndicativeTariff {
   billingBasis: string;
 }
 
+export interface PublicPickupScheduleOption {
+  id: string;
+  title: string;
+  city: string;
+  postalCode: string | null;
+  meetingPoint: string;
+  collectionDate: string;
+  startTime: string;
+  endTime: string;
+}
+
 export function NewParcelForm({
   defaultContactName,
   defaultContactPhone,
@@ -132,6 +138,8 @@ export function NewParcelForm({
   defaultCity,
   warehouseInfo,
   defaultTariff,
+  pickupSchedules = [],
+  preselectedScheduleId = null,
 }: {
   defaultContactName: string;
   defaultContactPhone: string;
@@ -140,11 +148,20 @@ export function NewParcelForm({
   defaultCity: string;
   warehouseInfo: WarehouseDropInfo;
   defaultTariff: IndicativeTariff | null;
+  pickupSchedules?: PublicPickupScheduleOption[];
+  preselectedScheduleId?: string | null;
 }) {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [photoUrls, setPhotoUrls] = useState<string[]>([]);
+  const [selectedScheduleId, setSelectedScheduleId] = useState<string | null>(
+    preselectedScheduleId
+  );
+
+  const initialSchedule = preselectedScheduleId
+    ? pickupSchedules.find((s) => s.id === preselectedScheduleId)
+    : undefined;
 
   const {
     register,
@@ -170,15 +187,17 @@ export function NewParcelForm({
       receptionMode: "HOME_PICKUP",
       pickupAddress: defaultAddress,
       pickupAddress2: "",
-      pickupPostalCode: defaultPostalCode,
-      pickupCity: defaultCity,
+      pickupPostalCode: initialSchedule?.postalCode || defaultPostalCode,
+      pickupCity: initialSchedule?.city || defaultCity,
       pickupContactName: defaultContactName,
       pickupContactPhone: defaultContactPhone,
       pickupAccessInstructions: "",
-      pickupPreferredDate: "",
-      pickupPreferredSlot: PICKUP_TIME_SLOTS[1],
-      pickupLatitude: null,
-      pickupLongitude: null,
+      pickupPreferredDate: initialSchedule
+        ? new Date(initialSchedule.collectionDate).toISOString().slice(0, 10)
+        : "",
+      pickupPreferredSlot: initialSchedule
+        ? `${initialSchedule.startTime} - ${initialSchedule.endTime}`
+        : PICKUP_TIME_SLOTS[1],
     },
   });
 
@@ -187,11 +206,18 @@ export function NewParcelForm({
   const heightCm = watch("heightCm");
   const weightKg = watch("weightKg");
   const receptionMode = watch("receptionMode");
-  const pickupAddress = watch("pickupAddress") || "";
-  const pickupPostalCode = watch("pickupPostalCode") || "";
-  const pickupCity = watch("pickupCity") || "";
-  const pickupLatitude = watch("pickupLatitude") ?? null;
-  const pickupLongitude = watch("pickupLongitude") ?? null;
+
+  const applySchedule = (sched: PublicPickupScheduleOption) => {
+    setSelectedScheduleId(sched.id);
+    setValue("pickupCity", sched.city);
+    if (sched.postalCode) setValue("pickupPostalCode", sched.postalCode);
+    setValue(
+      "pickupPreferredDate",
+      new Date(sched.collectionDate).toISOString().slice(0, 10)
+    );
+    setValue("pickupPreferredSlot", `${sched.startTime} - ${sched.endTime}`);
+    toast.success(`Programme sélectionné : ${sched.title}`);
+  };
 
   const volumeM3 = useMemo(
     () => calculateVolumeM3(lengthCm, widthCm, heightCm),
@@ -234,14 +260,6 @@ export function NewParcelForm({
     }
   };
 
-  const onMapChange = (next: AddressLocationValue) => {
-    setValue("pickupAddress", next.address);
-    setValue("pickupPostalCode", next.postalCode);
-    setValue("pickupCity", next.city);
-    setValue("pickupLatitude", next.latitude);
-    setValue("pickupLongitude", next.longitude);
-  };
-
   const onSubmit = async (values: FormValues) => {
     setSubmitting(true);
     try {
@@ -271,8 +289,6 @@ export function NewParcelForm({
                 accessInstructions: values.pickupAccessInstructions,
                 preferredDate: values.pickupPreferredDate || null,
                 preferredSlot: values.pickupPreferredSlot || null,
-                latitude: values.pickupLatitude,
-                longitude: values.pickupLongitude,
               },
             }
           : {}),
@@ -749,16 +765,54 @@ export function NewParcelForm({
               </div>
             </div>
 
-            <GoogleMapsAddressPicker
-              value={{
-                address: pickupAddress,
-                postalCode: pickupPostalCode,
-                city: pickupCity,
-                latitude: pickupLatitude,
-                longitude: pickupLongitude,
-              }}
-              onChange={onMapChange}
-            />
+            {pickupSchedules.length > 0 && (
+              <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-xs font-bold text-[#0F2B5B] flex items-center gap-1.5">
+                    <Calendar className="size-4 text-sky-600" />
+                    Programmes de collecte à venir (optionnel — cliquez pour pré-remplir)
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {pickupSchedules.slice(0, 6).map((sched) => {
+                    const active = selectedScheduleId === sched.id;
+                    return (
+                      <button
+                        key={sched.id}
+                        type="button"
+                        onClick={() => applySchedule(sched)}
+                        className={cn(
+                          "rounded-xl border p-3 text-left transition-all text-xs space-y-1",
+                          active
+                            ? "border-sky-600 bg-white ring-2 ring-sky-200 shadow-xs"
+                            : "border-slate-200 bg-white/90 hover:border-sky-300"
+                        )}
+                      >
+                        <div className="font-bold text-[#0F2B5B] flex items-center justify-between gap-1">
+                          <span>{sched.city}</span>
+                          <span className="text-[10px] font-mono text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded">
+                            {formatDate(sched.collectionDate)}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-slate-600 line-clamp-1">
+                          {sched.meetingPoint}
+                        </div>
+                        <div className="text-[10px] text-slate-400">
+                          {sched.startTime} - {sched.endTime}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-xs text-slate-600 flex items-center gap-2">
+              <MapPin className="size-4 text-sky-600 shrink-0" />
+              <span>
+                Saisissez manuellement votre adresse complète ci-dessus pour planifier le passage de notre chauffeur.
+              </span>
+            </div>
           </div>
         ) : (
           <div className="rounded-2xl border border-sky-200 bg-sky-50/70 p-5 space-y-4">

@@ -35,9 +35,10 @@ export function AdminDocumentsClient({
 
   const filteredParcels = parcels.filter((p) => {
     const term = search.toLowerCase();
+    const label = (p.name || p.title || "").toLowerCase();
     return (
       p.reference.toLowerCase().includes(term) ||
-      p.title.toLowerCase().includes(term) ||
+      label.includes(term) ||
       p.clientProfile?.user?.lastName?.toLowerCase().includes(term)
     );
   });
@@ -152,7 +153,7 @@ export function AdminDocumentsClient({
                       {p.reference}
                     </td>
                     <td className="py-3.5 px-4 font-medium text-slate-900">
-                      {p.title}
+                      {p.name || p.title}
                     </td>
                     <td className="py-3.5 px-4 text-slate-700">
                       {p.clientProfile?.user?.firstName} {p.clientProfile?.user?.lastName}
@@ -166,21 +167,21 @@ export function AdminDocumentsClient({
                       {activeTab === "labels" ? (
                         <Button
                           size="sm"
-                          render={<a href={`/api/documents/label/${p.id}`} target="_blank" rel="noreferrer" />}
+                          render={<a href={`/api/documents/parcel-sheet/${p.id}?download=1`} target="_blank" rel="noreferrer" />}
                           className="bg-blue-600 hover:bg-blue-700 text-white text-xs gap-1.5 h-8"
                         >
                           <Printer className="w-3.5 h-3.5" />
-                          Imprimer Étiquette (A6)
+                          Fiche Signalétique PDF
                         </Button>
                       ) : (
                         <Button
                           size="sm"
                           variant="outline"
-                          render={<a href={`/api/documents/reception_receipt/${p.id}`} target="_blank" rel="noreferrer" />}
+                          render={<a href={`/api/documents/reception-slip/${p.id}?download=1`} target="_blank" rel="noreferrer" />}
                           className="text-xs gap-1.5 h-8"
                         >
-                          <FileText className="w-3.5 h-3.5 text-slate-600" />
-                          Bon de Réception PDF
+                          <FileText className="w-3.5 h-3.5 text-blue-600" />
+                          Attestation Réception PDF (Signée)
                         </Button>
                       )}
                     </td>
@@ -226,7 +227,7 @@ export function AdminDocumentsClient({
                     <td className="py-3.5 px-4 text-right">
                       <Button
                         size="sm"
-                        render={<a href={`/api/documents/manifest/${c.id}`} target="_blank" rel="noreferrer" />}
+                        render={<a href={`/api/documents/container-manifest/${c.id}?download=1`} target="_blank" rel="noreferrer" />}
                         className="bg-slate-900 hover:bg-slate-800 text-white text-xs gap-1.5 h-8"
                       >
                         <FileSpreadsheet className="w-3.5 h-3.5" />
@@ -274,7 +275,7 @@ export function AdminDocumentsClient({
                       <Button
                         size="sm"
                         variant="outline"
-                        render={<a href={`/api/documents/invoice/${inv.id}`} target="_blank" rel="noreferrer" />}
+                        render={<a href={`/api/documents/invoice/${inv.id}?download=1`} target="_blank" rel="noreferrer" />}
                         className="text-xs gap-1.5 h-8"
                       >
                         <Download className="w-3.5 h-3.5 text-slate-600" />

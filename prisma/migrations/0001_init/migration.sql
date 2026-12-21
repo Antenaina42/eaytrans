@@ -224,6 +224,31 @@ CREATE TABLE `pickup_assignments` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
+CREATE TABLE `pickup_schedules` (
+    `id` VARCHAR(191) NOT NULL,
+    `title` VARCHAR(191) NOT NULL,
+    `city` VARCHAR(191) NOT NULL,
+    `postalCode` VARCHAR(191) NULL,
+    `region` VARCHAR(191) NULL,
+    `meetingPoint` TEXT NOT NULL,
+    `collectionDate` DATETIME(3) NOT NULL,
+    `startTime` VARCHAR(191) NOT NULL,
+    `endTime` VARCHAR(191) NOT NULL,
+    `driverName` VARCHAR(191) NULL,
+    `contactPhone` VARCHAR(191) NULL,
+    `notes` TEXT NULL,
+    `status` ENUM('OPEN', 'FULL', 'COMPLETED', 'CANCELLED') NOT NULL DEFAULT 'OPEN',
+    `isPublished` BOOLEAN NOT NULL DEFAULT true,
+    `isDemo` BOOLEAN NOT NULL DEFAULT false,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    INDEX `pickup_schedules_collectionDate_idx`(`collectionDate`),
+    INDEX `pickup_schedules_isPublished_status_idx`(`isPublished`, `status`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
 CREATE TABLE `warehouses` (
     `id` VARCHAR(191) NOT NULL,
     `name` VARCHAR(191) NOT NULL,

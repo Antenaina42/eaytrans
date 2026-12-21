@@ -183,6 +183,28 @@ export const PICKUP_STATUS_META: Record<
   },
 };
 
+export const PICKUP_SCHEDULE_STATUS_META: Record<
+  "OPEN" | "FULL" | "COMPLETED" | "CANCELLED",
+  { label: string; badgeClass: string }
+> = {
+  OPEN: {
+    label: "Ouvert aux réservations",
+    badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  },
+  FULL: {
+    label: "Complet",
+    badgeClass: "bg-amber-50 text-amber-700 border-amber-200",
+  },
+  COMPLETED: {
+    label: "Effectué",
+    badgeClass: "bg-slate-100 text-slate-700 border-slate-200",
+  },
+  CANCELLED: {
+    label: "Annulé",
+    badgeClass: "bg-red-50 text-red-700 border-red-200",
+  },
+};
+
 export const CONTAINER_TYPE_META: Record<
   ContainerType,
   {

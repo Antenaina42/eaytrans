@@ -164,7 +164,7 @@ export function ClientParcelsTable({ parcels }: { parcels: ClientParcelRow[] }) 
                           <Eye className="size-3.5" /> Fiche
                         </Link>
                         <a
-                          href={`/api/documents/declaration-receipt/${p.id}`}
+                          href={`/api/documents/declaration-receipt/${p.id}?download=1`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100"

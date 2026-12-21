@@ -186,7 +186,7 @@ export default async function ClientDocumentsPage() {
                       href={`/api/documents/reception-slip/${p.id}?download=1`}
                       className="inline-flex items-center gap-1 rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-medium text-teal-800 hover:bg-teal-100"
                     >
-                      <FileDown className="size-3.5" /> Bon de réception entrepôt
+                      <FileDown className="size-3.5" /> Attestation prise en charge (Signée)
                     </a>
                   )}
                   <a

@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import QRCode from "qrcode";
 import prisma from "@/lib/prisma";
@@ -279,6 +280,142 @@ async function createBaseDocument(params: {
     });
   };
 
+  const drawElectronicSignature = (
+    targetPage: PDFPage,
+    opts: {
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+      signatoryName?: string;
+      signedAt?: Date | string;
+      certificationText?: string;
+      extraPayload?: string;
+    }
+  ) => {
+    const emerald = rgb(0.02, 0.59, 0.41);
+    const emeraldBg = rgb(0.93, 0.99, 0.96);
+    const signDateStr = formatDateTime(opts.signedAt || new Date());
+    const signatory = safePdf(opts.signatoryName || `Direction Logistique - ${companyName}`);
+    const sigHash = crypto
+      .createHash("sha256")
+      .update(
+        `${companyName}|${params.docType}|${params.reference}|${signatory}|${opts.extraPayload || ""}`
+      )
+      .digest("hex")
+      .slice(0, 20)
+      .toUpperCase();
+    const formattedSig = `SIG-${sigHash.slice(0, 4)}-${sigHash.slice(4, 8)}-${sigHash.slice(8, 12)}-${sigHash.slice(12, 16)}`;
+
+    targetPage.drawRectangle({
+      x: opts.x,
+      y: opts.y,
+      width: opts.width,
+      height: opts.height,
+      color: emeraldBg,
+      borderColor: emerald,
+      borderWidth: 1,
+    });
+
+    targetPage.drawRectangle({
+      x: opts.x,
+      y: opts.y + opts.height - 20,
+      width: opts.width,
+      height: 20,
+      color: navy,
+    });
+
+    targetPage.drawText(safePdf("SIGNATURE ELECTRONIQUE CERTIFIEE"), {
+      x: opts.x + 10,
+      y: opts.y + opts.height - 13.5,
+      size: 8,
+      font: fontBold,
+      color: rgb(1, 1, 1),
+    });
+
+    let cy = opts.y + opts.height - 34;
+    if (opts.certificationText) {
+      cy = drawWrappedText(
+        targetPage,
+        opts.certificationText,
+        opts.x + 10,
+        cy,
+        opts.width - 20,
+        fontRegular,
+        8,
+        dark
+      );
+      cy -= 4;
+    }
+
+    targetPage.drawText(safePdf(`Entreprise : ${companyName}`), {
+      x: opts.x + 10,
+      y: cy,
+      size: 8,
+      font: fontBold,
+      color: navy,
+    });
+    cy -= 12;
+    targetPage.drawText(safePdf(`Signataire : ${signatory}`), {
+      x: opts.x + 10,
+      y: cy,
+      size: 8,
+      font: fontRegular,
+      color: dark,
+    });
+    cy -= 12;
+    targetPage.drawText(safePdf(`Horodatage : ${signDateStr}`), {
+      x: opts.x + 10,
+      y: cy,
+      size: 8,
+      font: fontRegular,
+      color: dark,
+    });
+    cy -= 12;
+    targetPage.drawText(safePdf(`Empreinte : ${formattedSig}`), {
+      x: opts.x + 10,
+      y: cy,
+      size: 7.5,
+      font: fontBold,
+      color: emerald,
+    });
+
+    // Vector signature flourish + digital stamp line near bottom of box
+    const sigBaseY = opts.y + 14;
+    const sx = opts.x + 14;
+    targetPage.drawLine({
+      start: { x: sx, y: sigBaseY + 6 },
+      end: { x: sx + 22, y: sigBaseY + 18 },
+      thickness: 1.4,
+      color: navy,
+    });
+    targetPage.drawLine({
+      start: { x: sx + 22, y: sigBaseY + 18 },
+      end: { x: sx + 38, y: sigBaseY + 4 },
+      thickness: 1.4,
+      color: navy,
+    });
+    targetPage.drawLine({
+      start: { x: sx + 38, y: sigBaseY + 4 },
+      end: { x: sx + 74, y: sigBaseY + 15 },
+      thickness: 1.2,
+      color: electric,
+    });
+    targetPage.drawLine({
+      start: { x: sx + 4, y: sigBaseY + 2 },
+      end: { x: sx + 96, y: sigBaseY + 2 },
+      thickness: 0.7,
+      color: slate,
+    });
+    targetPage.drawText(safePdf("PRISE EN CHARGE VALIDEE"), {
+      x: opts.x + opts.width - 118,
+      y: sigBaseY + 5,
+      size: 7,
+      font: fontBold,
+      color: emerald,
+    });
+  };
+
   return {
     pdfDoc,
     page,
@@ -287,6 +424,7 @@ async function createBaseDocument(params: {
     colors: { navy, electric, slate, lightBg, dark },
     drawKeyValue,
     drawSectionBox,
+    drawElectronicSignature,
     settings,
   };
 }
@@ -352,8 +490,8 @@ export async function generateParcelPdf(
       subtitle: `Ordre d'enlevement a domicile - Colis ${parcel.reference}`,
     },
     RECEPTION_SLIP: {
-      title: "Bon de Reception",
-      subtitle: `Attestation de reception entrepot France - Colis ${parcel.reference}`,
+      title: "Attestation Prise en Charge",
+      subtitle: `Bon de reception & prise en charge officielle - Colis ${parcel.reference}`,
     },
     PARCEL_SHEET: {
       title: "Fiche Colis",
@@ -366,10 +504,10 @@ export async function generateParcelPdf(
     subtitle: titles[kind].subtitle,
     reference: parcel.reference,
     docType: kind,
-    qrPayload: parcel.reference,
+    qrPayload: `${parcel.reference}|${parcel.status}|${toNumber(parcel.actualWeightKg ?? parcel.weightKg).toFixed(2)}kg`,
   });
 
-  const { page, drawKeyValue, drawSectionBox, fontBold, fontRegular, colors } = base;
+  const { page, drawKeyValue, drawSectionBox, drawElectronicSignature, fontBold, fontRegular, colors } = base;
 
   // Client Box
   drawSectionBox(page, 40, 585, 250, 105, "Expediteur / Client");
@@ -387,7 +525,7 @@ export async function generateParcelPdf(
     315,
     634,
     "Categorie:",
-    PARCEL_CATEGORY_META[parcel.category]
+    PARCEL_CATEGORY_META[parcel.category] || parcel.category
   );
   drawKeyValue(page, 315, 618, "Quantite:", String(parcel.quantity));
   drawKeyValue(
@@ -395,7 +533,7 @@ export async function generateParcelPdf(
     315,
     602,
     "Statut:",
-    PARCEL_STATUS_META[parcel.status].label
+    PARCEL_STATUS_META[parcel.status]?.label || parcel.status
   );
 
   // Dimensions Box
@@ -503,7 +641,10 @@ export async function generateParcelPdf(
   if (parcel.containerParcel) {
     page.drawText(
       safePdf(
-        `Conteneur affecte: ${parcel.containerParcel.container.containerNumber} (${CONTAINER_TYPE_META[parcel.containerParcel.container.type].label})`
+        `Conteneur affecte: ${parcel.containerParcel.container.containerNumber} (${
+          CONTAINER_TYPE_META[parcel.containerParcel.container.type]?.label ||
+          parcel.containerParcel.container.type
+        })`
       ),
       {
         x: 50,
@@ -515,32 +656,60 @@ export async function generateParcelPdf(
     );
   }
 
-  // History
-  drawSectionBox(page, 40, 100, 515, 205, "Historique recent des operations");
-  let histY = 268;
+  // History (Left column)
+  drawSectionBox(page, 40, 72, 255, 238, "Historique recent des operations");
+  let histY = 278;
   for (const h of parcel.statusHistory) {
-    if (histY < 115) break;
+    if (histY < 90) break;
     page.drawText(
       safePdf(
-        `${formatDateTime(h.createdAt)}  -  ${PARCEL_STATUS_META[h.status].label}${
-          h.agentName ? ` (${h.agentName})` : ""
-        }`
+        `${formatDateTime(h.createdAt)} - ${PARCEL_STATUS_META[h.status]?.label || h.status}`
       ),
-      { x: 50, y: histY, size: 8.5, font: fontBold, color: colors.dark }
+      { x: 50, y: histY, size: 7.5, font: fontBold, color: colors.dark }
     );
     if (h.comment) {
-      page.drawText(safePdf(h.comment), {
-        x: 62,
-        y: histY - 12,
-        size: 8,
-        font: fontRegular,
-        color: colors.slate,
-      });
-      histY -= 28;
+      histY = drawWrappedText(
+        page,
+        h.comment,
+        55,
+        histY - 11,
+        230,
+        fontRegular,
+        7.2,
+        colors.slate
+      );
+      histY -= 6;
     } else {
-      histY -= 18;
+      histY -= 15;
     }
   }
+
+  // Electronic Company Signature & Custody Confirmation (Right column)
+  const receptionAgent = parcel.warehouseReception?.agent
+    ? `${parcel.warehouseReception.agent.firstName} ${parcel.warehouseReception.agent.lastName}`
+    : undefined;
+  const custodyNotice = parcel.warehouseReception
+    ? `L'entreprise atteste avoir physiquement receptionne, controle et pris en charge ce colis (${toNumber(
+        parcel.actualWeightKg ?? parcel.weightKg
+      ).toFixed(2)} kg / ${toNumber(
+        parcel.actualVolumeM3 ?? parcel.volumeM3
+      ).toFixed(4)} m3) en entrepot.`
+    : `Document officiel emis pour le suivi et la prise en charge logistique du colis ${parcel.reference}.`;
+
+  drawElectronicSignature(page, {
+    x: 305,
+    y: 72,
+    width: 250,
+    height: 238,
+    signatoryName: receptionAgent
+      ? `${receptionAgent} (Agent reception)`
+      : undefined,
+    signedAt: parcel.warehouseReception?.receivedAt || parcel.updatedAt,
+    certificationText: custodyNotice,
+    extraPayload: `${parcel.id}|${parcel.clientProfile.clientRef}|${toNumber(
+      parcel.actualWeightKg ?? parcel.weightKg
+    )}`,
+  });
 
   return base.pdfDoc.save();
 }
@@ -641,6 +810,16 @@ export async function generateInvoiceOrQuotePdf(
       size: 11,
       font: fontBold,
       color: colors.navy,
+    });
+
+    base.drawElectronicSignature(page, {
+      x: 40,
+      y: 72,
+      width: 260,
+      height: 120,
+      signedAt: quote.createdAt,
+      certificationText: `Devis certifie par l'entreprise pour ${quote.clientProfile.user.firstName} ${quote.clientProfile.user.lastName}.`,
+      extraPayload: `${quote.quoteNumber}|${toNumber(quote.total)}`,
     });
 
     return base.pdfDoc.save();
@@ -751,6 +930,19 @@ export async function generateInvoiceOrQuotePdf(
       py -= 16;
     }
   }
+
+  base.drawElectronicSignature(page, {
+    x: 305,
+    y: 72,
+    width: 250,
+    height: 118,
+    signedAt: invoice.paidAt || invoice.createdAt,
+    certificationText:
+      kind === "PAYMENT_RECEIPT"
+        ? `Reglement atteste et enregistre par l'entreprise.`
+        : `Facture emise et certifiee conformement par l'entreprise.`,
+    extraPayload: `${invoice.invoiceNumber}|${toNumber(invoice.total)}`,
+  });
 
   return base.pdfDoc.save();
 }
@@ -905,7 +1097,7 @@ export async function generateContainerOrShipmentPdf(
   });
 
   for (const cp of container.parcels) {
-    if (y < 90) break;
+    if (y < 195) break;
     const p = cp.parcel;
     const client = `${p.clientProfile.user.firstName} ${p.clientProfile.user.lastName}`;
     page.drawText(safePdf(p.reference), {
@@ -945,6 +1137,18 @@ export async function generateContainerOrShipmentPdf(
     });
     y -= 16;
   }
+
+  base.drawElectronicSignature(page, {
+    x: 305,
+    y: 72,
+    width: 250,
+    height: 110,
+    signedAt: shipment?.updatedAt || container.updatedAt,
+    certificationText: `${titles[kind]} valide et certifie pour chargement maritime (${container.parcels.length} colis).`,
+    extraPayload: `${container.containerNumber}|${container.parcels.length}|${toNumber(
+      container.usedVolumeM3
+    )}`,
+  });
 
   return base.pdfDoc.save();
 }

@@ -873,6 +873,71 @@ async function main() {
     });
   }
 
+  // 11. Programmes de collecte organisés (France)
+  const scheduleCount = await prisma.pickupSchedule.count();
+  if (scheduleCount === 0) {
+    const now = new Date();
+    const inDays = (d: number) => {
+      const dt = new Date(now);
+      dt.setDate(dt.getDate() + d);
+      dt.setHours(9, 0, 0, 0);
+      return dt;
+    };
+
+    await prisma.pickupSchedule.createMany({
+      data: [
+        {
+          title: "Collecte Île-de-France / Paris Est & Nord",
+          city: "Paris",
+          postalCode: "75011",
+          region: "Île-de-France",
+          meetingPoint: "Place de la Nation & enlèvements à domicile Paris / 93 / 95",
+          collectionDate: inDays(4),
+          startTime: "08:30",
+          endTime: "13:00",
+          driverName: "Thomas Moreau",
+          contactPhone: "+33 6 33 44 55 66",
+          notes: "Enlèvement direct à votre adresse sur créneau ou dépôt au point de regroupement.",
+          status: "OPEN",
+          isPublished: true,
+          isDemo: true,
+        },
+        {
+          title: "Tournée Grand Lyon & Villeurbanne",
+          city: "Lyon",
+          postalCode: "69002",
+          region: "Auvergne-Rhône-Alpes",
+          meetingPoint: "Secteur Part-Dieu / Presqu'île & collecte à domicile Grand Lyon",
+          collectionDate: inDays(7),
+          startTime: "09:00",
+          endTime: "16:00",
+          driverName: "Thomas Moreau",
+          contactPhone: "+33 6 33 44 55 66",
+          notes: "Cartons, électroménager et palettes acceptés. Déclaration préalable recommandée.",
+          status: "OPEN",
+          isPublished: true,
+          isDemo: true,
+        },
+        {
+          title: "Collecte Marseille & Aix-en-Provence",
+          city: "Marseille",
+          postalCode: "13002",
+          region: "Provence-Alpes-Côte d'Azur",
+          meetingPoint: "Zone Arenc / Joliette & enlèvement agglomération marseillaise",
+          collectionDate: inDays(11),
+          startTime: "09:30",
+          endTime: "17:00",
+          driverName: "Équipe Sud Export",
+          contactPhone: "+33 6 42 18 90 32",
+          notes: "Tournée mensuelle PACA avant acheminement vers notre hub du Havre.",
+          status: "OPEN",
+          isPublished: true,
+          isDemo: true,
+        },
+      ],
+    });
+  }
+
   console.log("✅ Seed terminé avec succès !");
 }
 

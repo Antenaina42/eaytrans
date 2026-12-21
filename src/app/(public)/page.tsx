@@ -1,12 +1,13 @@
 import prisma from "@/lib/prisma";
-import { toNumber } from "@/lib/utils";
+import { serializePrisma, toNumber } from "@/lib/utils";
 import { HeroSection } from "@/components/landing/hero-section";
 import { HowItWorksSection } from "@/components/landing/how-it-works";
 import { ServicesSection } from "@/components/landing/services-section";
 import {
-  ContainerPreviewSection,
-  type PublicContainerSnapshot,
-} from "@/components/landing/container-preview";
+  PickupScheduleSection,
+  type PublicScheduleCard,
+} from "@/components/landing/pickup-schedule-section";
+import { ContainerPreviewSection, type PublicContainerSnapshot } from "@/components/landing/container-preview";
 import { DestinationSection } from "@/components/landing/destination-section";
 import {
   PricingSection,
@@ -20,12 +21,13 @@ export const dynamic = "force-dynamic";
 export default async function LandingPage() {
   let snapshot: PublicContainerSnapshot | null = null;
   let tariffs: PublicTariffItem[] = [];
+  let schedules: PublicScheduleCard[] = [];
   let eurToMgaRate: number | null = null;
   let departurePort = "Le Havre / Paris-Nord";
   let arrivalPort = "Toamasina (Tamatave)";
 
   try {
-    const [settings, activeContainer, dbTariffs, latestRate] = await Promise.all([
+    const [settings, activeContainer, dbTariffs, latestRate, dbSchedules] = await Promise.all([
       prisma.companySettings.findFirst(),
       prisma.container.findFirst({
         where: { status: { in: ["CREATED", "LOADING", "FULL"] } },
@@ -40,7 +42,17 @@ export default async function LandingPage() {
         where: { fromCurrency: "EUR", toCurrency: "MGA" },
         orderBy: { effectiveDate: "desc" },
       }),
+      prisma.pickupSchedule.findMany({
+        where: { isPublished: true, status: { in: ["OPEN", "FULL"] } },
+        orderBy: { collectionDate: "asc" },
+        take: 6,
+      }),
     ]);
+
+    schedules = dbSchedules.map((s) => ({
+      ...s,
+      collectionDate: s.collectionDate.toISOString(),
+    }));
 
     if (settings?.defaultDeparturePort) departurePort = settings.defaultDeparturePort;
     if (settings?.defaultArrivalPort) arrivalPort = settings.defaultArrivalPort;
@@ -83,6 +95,7 @@ export default async function LandingPage() {
     <>
       <HeroSection departurePort={departurePort} arrivalPort={arrivalPort} />
       <HowItWorksSection />
+      <PickupScheduleSection schedules={schedules} />
       <ServicesSection />
       <ContainerPreviewSection snapshot={snapshot} />
       <DestinationSection />

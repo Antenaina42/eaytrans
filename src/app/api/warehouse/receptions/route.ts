@@ -200,10 +200,10 @@ export async function POST(request: Request) {
   await createNotification({
     userId: parcel.clientProfile.userId,
     type: "SUCCESS",
-    title: `Colis ${parcel.reference} réceptionné en entrepôt`,
-    message: `Votre colis a été contrôlé et mesuré (${parsed.data.measuredWeightKg} kg, ${measuredVolumeM3.toFixed(
+    title: `Colis ${parcel.reference} réceptionné — Attestation PDF disponible`,
+    message: `Votre colis a été physiquement réceptionné, contrôlé et pris en charge (${parsed.data.measuredWeightKg} kg, ${measuredVolumeM3.toFixed(
       4
-    )} m³). Il est prêt pour le groupage conteneur.`,
+    )} m³). Votre attestation de prise en charge signée électroniquement est prête à télécharger.`,
     link: `/client/colis/${parcel.id}`,
   });
 

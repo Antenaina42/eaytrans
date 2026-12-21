@@ -24,6 +24,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { CONTAINER_TYPE_META } from "@/lib/constants";
 import { formatVolume, formatWeight, formatDate } from "@/lib/utils";
 
 // Dynamic import with ssr: false for Three.js Canvas
@@ -169,25 +170,27 @@ export function AdminContainerDetailClient({
   const visualizerParcels = (container.parcels || []).map((cp: any) => ({
     id: cp.parcel.id,
     reference: cp.parcel.reference,
-    name: cp.parcel.title,
-    volumeM3: cp.parcel.actualVolumeM3 || cp.parcel.declaredVolumeM3,
-    weightKg: cp.parcel.actualWeightKg || cp.parcel.declaredWeightKg,
+    name: cp.parcel.name || cp.parcel.title || cp.parcel.reference,
+    volumeM3: Number(cp.parcel.actualVolumeM3 ?? cp.parcel.volumeM3 ?? cp.parcel.declaredVolumeM3 ?? 0),
+    weightKg: Number(cp.parcel.actualWeightKg ?? cp.parcel.weightKg ?? cp.parcel.declaredWeightKg ?? 0),
   }));
 
   const filteredAssigned = (container.parcels || []).filter((cp: any) => {
     const term = searchAssigned.toLowerCase();
+    const parcelLabel = (cp.parcel.name || cp.parcel.title || "").toLowerCase();
     return (
       cp.parcel.reference.toLowerCase().includes(term) ||
-      cp.parcel.title.toLowerCase().includes(term) ||
+      parcelLabel.includes(term) ||
       cp.parcel.clientProfile?.user?.lastName?.toLowerCase().includes(term)
     );
   });
 
   const filteredAvailable = eligibleParcels.filter((p: any) => {
     const term = searchAvailable.toLowerCase();
+    const parcelLabel = (p.name || p.title || "").toLowerCase();
     return (
       p.reference.toLowerCase().includes(term) ||
-      p.title.toLowerCase().includes(term) ||
+      parcelLabel.includes(term) ||
       p.clientProfile?.user?.lastName?.toLowerCase().includes(term)
     );
   });
@@ -224,7 +227,7 @@ export function AdminContainerDetailClient({
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
               {container.departurePort || "Port du Havre"} ➔ {container.arrivalPort || "Port de Toamasina"} • Type :{" "}
-              {container.type}
+              {CONTAINER_TYPE_META[container.type as keyof typeof CONTAINER_TYPE_META]?.label || container.type}
             </p>
           </div>
         </div>
@@ -233,7 +236,7 @@ export function AdminContainerDetailClient({
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
-            render={<a href={`/api/documents/manifest/${container.id}`} target="_blank" rel="noreferrer" />}
+            render={<a href={`/api/documents/container-manifest/${container.id}?download=1`} target="_blank" rel="noreferrer" />}
             className="text-xs gap-1.5 h-9"
           >
             <FileSpreadsheet className="w-4 h-4 text-slate-600" />
@@ -343,17 +346,17 @@ export function AdminContainerDetailClient({
                           {cp.parcel.reference}
                         </Link>
                         <span className="text-xs text-slate-800 font-medium truncate max-w-[160px]">
-                          {cp.parcel.title}
+                          {cp.parcel.name || cp.parcel.title}
                         </span>
                       </div>
                       <div className="text-[11px] text-slate-400 mt-0.5">
                         Client : {cp.parcel.clientProfile?.user?.lastName} •{" "}
                         <span className="font-semibold text-slate-700">
-                          {formatWeight(cp.parcel.actualWeightKg || cp.parcel.declaredWeightKg)}
+                          {formatWeight(cp.parcel.actualWeightKg ?? cp.parcel.weightKg ?? cp.parcel.declaredWeightKg)}
                         </span>{" "}
                         •{" "}
                         <span className="font-mono text-slate-700">
-                          {formatVolume(cp.parcel.actualVolumeM3 || cp.parcel.declaredVolumeM3)}
+                          {formatVolume(cp.parcel.actualVolumeM3 ?? cp.parcel.volumeM3 ?? cp.parcel.declaredVolumeM3)}
                         </span>
                       </div>
                     </div>
@@ -426,17 +429,17 @@ export function AdminContainerDetailClient({
                           {parcel.reference}
                         </Link>
                         <span className="text-xs text-slate-800 font-medium truncate max-w-[160px]">
-                          {parcel.title}
+                          {parcel.name || parcel.title}
                         </span>
                       </div>
                       <div className="text-[11px] text-slate-400 mt-0.5">
                         Client : {parcel.clientProfile?.user?.lastName} •{" "}
                         <span className="font-semibold text-slate-700">
-                          {formatWeight(parcel.actualWeightKg || parcel.declaredWeightKg)}
+                          {formatWeight(parcel.actualWeightKg ?? parcel.weightKg ?? parcel.declaredWeightKg)}
                         </span>{" "}
                         •{" "}
                         <span className="font-mono text-slate-700">
-                          {formatVolume(parcel.actualVolumeM3 || parcel.declaredVolumeM3)}
+                          {formatVolume(parcel.actualVolumeM3 ?? parcel.volumeM3 ?? parcel.declaredVolumeM3)}
                         </span>
                       </div>
                     </div>
