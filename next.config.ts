@@ -5,14 +5,6 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   serverExternalPackages: ["bcryptjs", "mysql2", "mariadb"],
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
 };
 
 export default nextConfig;

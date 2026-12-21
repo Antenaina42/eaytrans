@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate --config=prisma7.config.ts && next build",
+    "build": "prisma generate --config=prisma7.config.ts && next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "postinstall": "prisma generate --config=prisma7.config.ts",
@@ -60,6 +60,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/pg": "^8.23.1",
