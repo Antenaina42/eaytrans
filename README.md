@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# eaytrans — Exportation Plateforme
 
-## Getting Started
+Plateforme web professionnelle de gestion d'exportation maritime, de groupage en conteneurs (m³ & kg) et de suivi de colis depuis la **France vers Madagascar**.
 
-First, run the development server:
+## Stack technique
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Framework** : Next.js 16 (App Router, Turbopack), React 19, TypeScript
+- **UI & Design** : Tailwind CSS v4, shadcn/ui, Lucide React, Motion
+- **Visualisation 3D & Graphiques** : Three.js (`@react-three/fiber`, `@react-three/drei`), Recharts
+- **Base de données & ORM** : PostgreSQL + Prisma 7 (`@prisma/adapter-pg`)
+- **Authentification & Validation** : NextAuth.js, `bcryptjs`, React Hook Form, Zod
+- **Génération PDF** : `pdf-lib`, `qrcode`
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Installation et lancement
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. **Installer les dépendances** :
+   ```bash
+   npm install
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+2. **Configurer les variables d'environnement** :
+   ```bash
+   cp .env.example .env
+   ```
+   Renseigner notamment `DATABASE_URL` et `NEXTAUTH_SECRET` dans `.env`.
 
-## Learn More
+3. **Initialiser la base de données PostgreSQL et les données de démonstration** :
+   ```bash
+   npm run db:generate
+   npx prisma db push
+   npm run db:seed
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+4. **Lancer le serveur de développement** :
+   ```bash
+   npm run dev
+   ```
+   L'application est accessible sur `http://localhost:3000`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Comptes de démonstration (`prisma/seed.ts`)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Rôle | Email | Mot de passe |
+| :--- | :--- | :--- |
+| Super Administrateur | `admin@exportation-plateforme.fr` | `Admin123!` |
+| Agent de réception | `reception@exportation-plateforme.fr` | `Agent123!` |
+| Agent de collecte | `collecte@exportation-plateforme.fr` | `Agent123!` |
+| Client entreprise | `client@exportation-plateforme.fr` | `Client123!` |
+| Client particulier | `jean.martin@exemple.fr` | `Client123!` |
 
-## Deploy on Vercel
+## Documentation fonctionnelle
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+La documentation fonctionnelle détaillée est disponible dans [`docs/Documentation-Fonctionnelle-Exportation-Plateforme.pdf`](./docs/Documentation-Fonctionnelle-Exportation-Plateforme.pdf).

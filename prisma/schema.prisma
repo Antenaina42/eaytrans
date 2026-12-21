@@ -1,0 +1,918 @@
+// ============================================
+// EXPORTATION PLATEFORME - Schéma Prisma complet
+// ============================================
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================
+// AUTHENTIFICATION, RÔLES ET PERMISSIONS
+// ============================================
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  RECEPTION_AGENT
+  LOGISTICS_AGENT
+  COLLECTION_AGENT
+  ACCOUNTANT
+  CLIENT
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  code        UserRole @unique
+  name        String
+  description String?
+  isSystem    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users       User[]
+  permissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  module      String
+  description String?
+  createdAt   DateTime @default(now())
+
+  roles RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  id           String @id @default(cuid())
+  roleId       String
+  permissionId String
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  emailVerified DateTime?
+  password      String?
+  firstName     String
+  lastName      String
+  phone         String?
+  avatar        String?
+  role          UserRole  @default(CLIENT)
+  roleId        String?
+  isActive      Boolean   @default(true)
+  isDemo        Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  roleDefinition    Role?                @relation(fields: [roleId], references: [id])
+  clientProfile     ClientProfile?
+  accounts          Account[]
+  sessions          Session[]
+  notifications     Notification[]
+  activityLogs      ActivityLog[]
+  pickupAssignments PickupAssignment[]   @relation("AssignedAgent")
+  receptions        WarehouseReception[] @relation("ReceptionAgent")
+  containerActions  ContainerParcel[]    @relation("AssignedBy")
+  lockedContainers  Container[]          @relation("LockedBy")
+
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+// ============================================
+// PROFIL CLIENT
+// ============================================
+
+model ClientProfile {
+  id                   String    @id @default(cuid())
+  userId               String    @unique
+  companyName          String?
+  address              String?
+  address2             String?
+  city                 String?
+  postalCode           String?
+  country              String    @default("France")
+  notes                String?
+  clientRef            String    @unique @default(cuid())
+  gdprConsentAt        DateTime?
+  gdprMarketingConsent Boolean   @default(false)
+  isDemo               Boolean   @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parcels  Parcel[]
+  invoices Invoice[]
+  quotes   Quote[]
+  payments Payment[]
+
+  @@map("client_profiles")
+}
+
+// ============================================
+// COLIS
+// ============================================
+
+enum ParcelStatus {
+  DECLARED
+  PENDING_VALIDATION
+  ACCEPTED
+  REFUSED
+  AWAITING_PICKUP
+  PICKUP_SCHEDULED
+  PICKED_UP
+  RECEIVED_AT_WAREHOUSE
+  IN_CONTROL
+  STORED
+  ASSIGNED_TO_CONTAINER
+  IN_TRANSIT
+  ARRIVED_MADAGASCAR
+  AVAILABLE_FOR_PICKUP
+  DELIVERED
+  CANCELLED
+}
+
+enum ReceptionMode {
+  HOME_PICKUP
+  WAREHOUSE_DROP
+}
+
+enum ParcelCategory {
+  ELECTRONICS
+  CLOTHING
+  FOOD_NON_PERISHABLE
+  FURNITURE
+  HOUSEHOLD
+  DOCUMENTS
+  AUTO_PARTS
+  CONSTRUCTION
+  COSMETICS
+  OTHER
+}
+
+model Parcel {
+  id              String         @id @default(cuid())
+  reference       String         @unique
+  clientProfileId String
+  name            String
+  description     String?
+  category        ParcelCategory @default(OTHER)
+  quantity        Int            @default(1)
+  declaredValue   Decimal?       @db.Decimal(12, 2)
+  declaredCurrency String        @default("EUR")
+  comment         String?
+  isDemo          Boolean        @default(false)
+
+  // Dimensions déclarées par le client
+  lengthCm        Decimal?       @db.Decimal(10, 2)
+  widthCm         Decimal?       @db.Decimal(10, 2)
+  heightCm        Decimal?       @db.Decimal(10, 2)
+  weightKg        Decimal?       @db.Decimal(10, 3)
+  volumeM3        Decimal?       @db.Decimal(10, 6)
+
+  // Dimensions réelles mesurées à la réception
+  actualLengthCm  Decimal?       @db.Decimal(10, 2)
+  actualWidthCm   Decimal?       @db.Decimal(10, 2)
+  actualHeightCm  Decimal?       @db.Decimal(10, 2)
+  actualWeightKg  Decimal?       @db.Decimal(10, 3)
+  actualVolumeM3  Decimal?       @db.Decimal(10, 6)
+
+  receptionMode   ReceptionMode
+  status          ParcelStatus   @default(DECLARED)
+
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  // Relations
+  clientProfile      ClientProfile         @relation(fields: [clientProfileId], references: [id])
+  photos             ParcelPhoto[]
+  statusHistory      ParcelStatusHistory[]
+  pickupRequest      PickupRequest?
+  warehouseReception WarehouseReception?
+  containerParcel    ContainerParcel?
+  invoiceItems       InvoiceItem[]
+  quoteItems         QuoteItem[]
+
+  @@index([clientProfileId])
+  @@index([status])
+  @@index([reference])
+  @@map("parcels")
+}
+
+model ParcelPhoto {
+  id       String  @id @default(cuid())
+  parcelId String
+  url      String
+  caption  String?
+  isAdmin  Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  parcel Parcel @relation(fields: [parcelId], references: [id], onDelete: Cascade)
+
+  @@map("parcel_photos")
+}
+
+model ParcelStatusHistory {
+  id        String       @id @default(cuid())
+  parcelId  String
+  status    ParcelStatus
+  comment   String?
+  agentId   String?
+  agentName String?
+
+  createdAt DateTime @default(now())
+
+  parcel Parcel @relation(fields: [parcelId], references: [id], onDelete: Cascade)
+
+  @@index([parcelId])
+  @@map("parcel_status_history")
+}
+
+// ============================================
+// COLLECTES / ENLÈVEMENTS
+// ============================================
+
+enum PickupStatus {
+  REQUESTED
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  FAILED
+}
+
+model PickupRequest {
+  id                 String       @id @default(cuid())
+  parcelId           String       @unique
+  address            String
+  address2           String?
+  postalCode         String
+  city               String
+  country            String       @default("France")
+  contactName        String
+  contactPhone       String
+  accessInstructions String?
+  preferredDate      DateTime?
+  preferredSlot      String?
+  latitude           Decimal?     @db.Decimal(10, 8)
+  longitude          Decimal?     @db.Decimal(11, 8)
+  status             PickupStatus @default(REQUESTED)
+  isDemo             Boolean      @default(false)
+
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  parcel      Parcel             @relation(fields: [parcelId], references: [id], onDelete: Cascade)
+  assignments PickupAssignment[]
+
+  @@index([status])
+  @@index([city])
+  @@map("pickup_requests")
+}
+
+model PickupAssignment {
+  id              String       @id @default(cuid())
+  pickupRequestId String
+  agentId         String
+  scheduledDate   DateTime?
+  scheduledSlot   String?
+  completedAt     DateTime?
+  comment         String?
+  status          PickupStatus @default(SCHEDULED)
+
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  pickupRequest PickupRequest @relation(fields: [pickupRequestId], references: [id], onDelete: Cascade)
+  agent         User          @relation("AssignedAgent", fields: [agentId], references: [id])
+
+  @@map("pickup_assignments")
+}
+
+// ============================================
+// ENTREPÔT
+// ============================================
+
+model Warehouse {
+  id           String  @id @default(cuid())
+  name         String
+  address      String
+  city         String
+  postalCode   String
+  country      String  @default("France")
+  phone        String?
+  email        String?
+  openingHours String?
+  instructions String?
+  isActive     Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  locations  WarehouseLocation[]
+  receptions WarehouseReception[]
+
+  @@map("warehouses")
+}
+
+model WarehouseLocation {
+  id          String  @id @default(cuid())
+  warehouseId String
+  code        String
+  zone        String?
+  shelf       String?
+  level       String?
+  isOccupied  Boolean @default(false)
+
+  warehouse  Warehouse            @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  receptions WarehouseReception[]
+
+  @@unique([warehouseId, code])
+  @@map("warehouse_locations")
+}
+
+model WarehouseReception {
+  id               String   @id @default(cuid())
+  parcelId         String   @unique
+  warehouseId      String
+  locationId       String?
+  agentId          String
+  measuredWeightKg Decimal? @db.Decimal(10, 3)
+  measuredLengthCm Decimal? @db.Decimal(10, 2)
+  measuredWidthCm  Decimal? @db.Decimal(10, 2)
+  measuredHeightCm Decimal? @db.Decimal(10, 2)
+  measuredVolumeM3 Decimal? @db.Decimal(10, 6)
+  condition        String?
+  observations     String?
+  isDemo           Boolean  @default(false)
+
+  receivedAt       DateTime @default(now())
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  parcel    Parcel             @relation(fields: [parcelId], references: [id])
+  warehouse Warehouse          @relation(fields: [warehouseId], references: [id])
+  location  WarehouseLocation? @relation(fields: [locationId], references: [id])
+  agent     User               @relation("ReceptionAgent", fields: [agentId], references: [id])
+  photos    ReceptionPhoto[]
+
+  @@index([warehouseId])
+  @@map("warehouse_receptions")
+}
+
+model ReceptionPhoto {
+  id          String  @id @default(cuid())
+  receptionId String
+  url         String
+  caption     String?
+
+  createdAt   DateTime @default(now())
+
+  reception WarehouseReception @relation(fields: [receptionId], references: [id], onDelete: Cascade)
+
+  @@map("reception_photos")
+}
+
+// ============================================
+// CONTENEURS
+// ============================================
+
+enum ContainerType {
+  TWENTY_FT
+  FORTY_FT
+  FORTY_FT_HC
+  CUSTOM
+}
+
+enum ContainerStatus {
+  CREATED
+  LOADING
+  FULL
+  LOCKED
+  READY_TO_SHIP
+  SHIPPED
+  IN_TRANSIT
+  ARRIVED
+  COMPLETED
+}
+
+model ContainerTemplate {
+  id            String        @id @default(cuid())
+  name          String        @unique
+  type          ContainerType
+  capacityM3    Decimal       @db.Decimal(10, 2)
+  maxWeightKg   Decimal       @db.Decimal(10, 2)
+  innerLengthCm Decimal?      @db.Decimal(10, 2)
+  innerWidthCm  Decimal?      @db.Decimal(10, 2)
+  innerHeightCm Decimal?      @db.Decimal(10, 2)
+  description   String?
+  isActive      Boolean       @default(true)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@map("container_templates")
+}
+
+model Container {
+  id                   String          @id @default(cuid())
+  containerNumber      String          @unique
+  type                 ContainerType   @default(TWENTY_FT)
+  customTypeName       String?
+
+  // Capacités configurables
+  capacityM3           Decimal         @db.Decimal(10, 2)
+  maxWeightKg          Decimal         @db.Decimal(10, 2)
+  innerLengthCm        Decimal?        @db.Decimal(10, 2)
+  innerWidthCm         Decimal?        @db.Decimal(10, 2)
+  innerHeightCm        Decimal?        @db.Decimal(10, 2)
+
+  // Remplissage calculé
+  usedVolumeM3         Decimal         @default(0) @db.Decimal(10, 6)
+  usedWeightKg         Decimal         @default(0) @db.Decimal(10, 3)
+
+  // Ports et transport
+  departurePort        String?
+  arrivalPort          String?
+  shippingCompany      String?
+  bookingReference     String?
+
+  // Dates
+  plannedDepartureDate DateTime?
+  plannedArrivalDate   DateTime?
+  actualDepartureDate  DateTime?
+  actualArrivalDate    DateTime?
+
+  status               ContainerStatus @default(CREATED)
+  isLocked             Boolean         @default(false)
+  lockedAt             DateTime?
+  lockedById           String?
+  manifestGeneratedAt  DateTime?
+  isDemo               Boolean         @default(false)
+
+  // Seuils d'alerte configurables (en pourcentage)
+  alertThreshold50     Boolean         @default(true)
+  alertThreshold75     Boolean         @default(true)
+  alertThreshold90     Boolean         @default(true)
+  alertThresholds      Json            @default("[50, 75, 90, 100]")
+
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+
+  lockedBy             User?             @relation("LockedBy", fields: [lockedById], references: [id])
+  parcels              ContainerParcel[]
+  shipment             Shipment?
+
+  @@index([status])
+  @@map("containers")
+}
+
+model ContainerParcel {
+  id           String   @id @default(cuid())
+  containerId  String
+  parcelId     String   @unique
+  assignedById String
+  volumeM3     Decimal  @db.Decimal(10, 6)
+  weightKg     Decimal  @db.Decimal(10, 3)
+
+  assignedAt   DateTime @default(now())
+
+  container  Container @relation(fields: [containerId], references: [id], onDelete: Cascade)
+  parcel     Parcel    @relation(fields: [parcelId], references: [id])
+  assignedBy User      @relation("AssignedBy", fields: [assignedById], references: [id])
+
+  @@index([containerId])
+  @@map("container_parcels")
+}
+
+// ============================================
+// EXPÉDITIONS
+// ============================================
+
+enum ShipmentStatus {
+  PREPARATION
+  AWAITING_LOADING
+  LOADING
+  READY_TO_SHIP
+  SHIPPED
+  IN_TRANSIT
+  ARRIVED_PORT
+  CUSTOMS
+  AVAILABLE_MADAGASCAR
+  DELIVERING
+  COMPLETED
+}
+
+model Shipment {
+  id                   String         @id @default(cuid())
+  reference            String         @unique
+  containerId          String         @unique
+  billOfLading         String?
+  shippingCompany      String?
+  departurePort        String?
+  arrivalPort          String?
+
+  plannedDepartureDate DateTime?
+  actualDepartureDate  DateTime?
+  plannedArrivalDate   DateTime?
+  actualArrivalDate    DateTime?
+
+  status               ShipmentStatus @default(PREPARATION)
+  isDemo               Boolean        @default(false)
+
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+
+  container  Container          @relation(fields: [containerId], references: [id])
+  documents  ShipmentDocument[]
+  timeline   ShipmentTimeline[]
+
+  @@index([status])
+  @@map("shipments")
+}
+
+model ShipmentDocument {
+  id              String   @id @default(cuid())
+  shipmentId      String
+  name            String
+  type            String
+  url             String
+  fileSize        Int?
+  isClientVisible Boolean  @default(true)
+
+  createdAt       DateTime @default(now())
+
+  shipment Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  @@map("shipment_documents")
+}
+
+model ShipmentTimeline {
+  id          String         @id @default(cuid())
+  shipmentId  String
+  status      ShipmentStatus
+  title       String
+  description String?
+  location    String?
+
+  createdAt   DateTime @default(now())
+
+  shipment Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  @@index([shipmentId])
+  @@map("shipment_timeline")
+}
+
+// ============================================
+// FINANCES
+// ============================================
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PAID
+  PARTIALLY_PAID
+  OVERDUE
+  CANCELLED
+}
+
+model Tariff {
+  id              String    @id @default(cuid())
+  name            String
+  description     String?
+  pricePerKg      Decimal?  @db.Decimal(10, 2)
+  pricePerM3      Decimal?  @db.Decimal(10, 2)
+  pickupFee       Decimal?  @db.Decimal(10, 2)
+  extraFee        Decimal?  @db.Decimal(10, 2)
+  discountPercent Decimal?  @db.Decimal(5, 2)
+  minimumCharge   Decimal?  @db.Decimal(10, 2)
+  currency        String    @default("EUR")
+  isActive        Boolean   @default(true)
+  isDefault       Boolean   @default(false)
+  billingBasis    String    @default("MAX") // WEIGHT, VOLUME, MAX
+  validFrom       DateTime?
+  validTo         DateTime?
+
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@map("tariffs")
+}
+
+model Invoice {
+  id              String        @id @default(cuid())
+  invoiceNumber   String        @unique
+  clientProfileId String
+  subtotal        Decimal       @db.Decimal(12, 2)
+  taxRate         Decimal       @default(0) @db.Decimal(5, 2)
+  taxAmount       Decimal       @default(0) @db.Decimal(12, 2)
+  discount        Decimal       @default(0) @db.Decimal(12, 2)
+  total           Decimal       @db.Decimal(12, 2)
+  currency        String        @default("EUR")
+  status          InvoiceStatus @default(DRAFT)
+  dueDate         DateTime?
+  paidAt          DateTime?
+  notes           String?
+  isDemo          Boolean       @default(false)
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  clientProfile ClientProfile @relation(fields: [clientProfileId], references: [id])
+  items         InvoiceItem[]
+  payments      Payment[]
+
+  @@index([clientProfileId])
+  @@index([status])
+  @@map("invoices")
+}
+
+model InvoiceItem {
+  id          String  @id @default(cuid())
+  invoiceId   String
+  parcelId    String?
+  description String
+  quantity    Int     @default(1)
+  unitPrice   Decimal @db.Decimal(12, 2)
+  total       Decimal @db.Decimal(12, 2)
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  parcel  Parcel? @relation(fields: [parcelId], references: [id])
+
+  @@map("invoice_items")
+}
+
+model Quote {
+  id              String    @id @default(cuid())
+  quoteNumber     String    @unique
+  clientProfileId String
+  subtotal        Decimal   @db.Decimal(12, 2)
+  taxRate         Decimal   @default(0) @db.Decimal(5, 2)
+  taxAmount       Decimal   @default(0) @db.Decimal(12, 2)
+  discount        Decimal   @default(0) @db.Decimal(12, 2)
+  total           Decimal   @db.Decimal(12, 2)
+  currency        String    @default("EUR")
+  validUntil      DateTime?
+  isAccepted      Boolean   @default(false)
+  notes           String?
+  isDemo          Boolean   @default(false)
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  clientProfile ClientProfile @relation(fields: [clientProfileId], references: [id])
+  items         QuoteItem[]
+
+  @@index([clientProfileId])
+  @@map("quotes")
+}
+
+model QuoteItem {
+  id          String  @id @default(cuid())
+  quoteId     String
+  parcelId    String?
+  description String
+  quantity    Int     @default(1)
+  unitPrice   Decimal @db.Decimal(12, 2)
+  total       Decimal @db.Decimal(12, 2)
+
+  quote  Quote  @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  parcel Parcel? @relation(fields: [parcelId], references: [id])
+
+  @@map("quote_items")
+}
+
+model Payment {
+  id              String   @id @default(cuid())
+  invoiceId       String
+  clientProfileId String
+  amount          Decimal  @db.Decimal(12, 2)
+  currency        String   @default("EUR")
+  method          String?
+  reference       String?
+  notes           String?
+  isDemo          Boolean  @default(false)
+
+  paidAt          DateTime @default(now())
+  createdAt       DateTime @default(now())
+
+  invoice       Invoice       @relation(fields: [invoiceId], references: [id])
+  clientProfile ClientProfile @relation(fields: [clientProfileId], references: [id])
+
+  @@map("payments")
+}
+
+model ExchangeRate {
+  id            String   @id @default(cuid())
+  fromCurrency  String   @default("EUR")
+  toCurrency    String   @default("MGA")
+  rate          Decimal  @db.Decimal(15, 6)
+  effectiveDate DateTime
+
+  createdAt     DateTime @default(now())
+
+  @@unique([fromCurrency, toCurrency, effectiveDate])
+  @@map("exchange_rates")
+}
+
+// ============================================
+// NOTIFICATIONS & CONTACT
+// ============================================
+
+enum NotificationType {
+  INFO
+  SUCCESS
+  WARNING
+  ERROR
+  PARCEL_UPDATE
+  SHIPMENT_UPDATE
+  PAYMENT
+  SYSTEM
+}
+
+model Notification {
+  id             String           @id @default(cuid())
+  userId         String
+  type           NotificationType @default(INFO)
+  channel        String           @default("IN_APP")
+  deliveryStatus String           @default("DELIVERED")
+  title          String
+  message        String
+  link           String?
+  isRead         Boolean          @default(false)
+  metadata       Json?
+
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@map("notifications")
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  fullName  String
+  email     String
+  phone     String?
+  subject   String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@map("contact_messages")
+}
+
+// ============================================
+// JOURNAL D'ACTIVITÉ
+// ============================================
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String
+  entity    String
+  entityId  String?
+  details   Json?
+  ipAddress String?
+  userAgent String?
+
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([entity, entityId])
+  @@index([createdAt])
+  @@map("activity_logs")
+}
+
+// ============================================
+// PARAMÈTRES DE L'APPLICATION & DOCUMENTS
+// ============================================
+
+model DocumentTemplate {
+  id            String   @id @default(cuid())
+  type          String   @unique
+  name          String
+  headerText    String?
+  footerText    String?
+  legalMentions String?
+  showLogo      Boolean  @default(true)
+  isActive      Boolean  @default(true)
+  updatedAt     DateTime @updatedAt
+
+  @@map("document_templates")
+}
+
+model CompanySettings {
+  id                 String  @id @default(cuid())
+  companyName        String  @default("Exportation Plateforme")
+  logo               String?
+  email              String?
+  phone              String?
+  whatsapp           String?
+  website            String?
+  address            String?
+  city               String?
+  postalCode         String?
+  country            String  @default("France")
+  registrationNumber String?
+  vatNumber          String?
+
+  // Paramètres logistiques
+  defaultDeparturePort    String?
+  defaultArrivalPort      String?
+  defaultDepartureCountry String  @default("France")
+  defaultArrivalCountry   String  @default("Madagascar")
+
+  // Heures d'ouverture entrepôt
+  warehouseOpeningHours String?
+  warehouseAddress      String?
+  dropOffInstructions   String?
+
+  // Seuils d'alerte conteneur
+  containerAlertThreshold50 Boolean @default(true)
+  containerAlertThreshold75 Boolean @default(true)
+  containerAlertThreshold90 Boolean @default(true)
+  containerAlertThresholds  Json    @default("[50, 75, 90, 100]")
+
+  // Modules & Intégrations
+  financialModuleEnabled  Boolean @default(true)
+  emailProviderEnabled    Boolean @default(false)
+  whatsappProviderEnabled Boolean @default(false)
+  smsProviderEnabled      Boolean @default(false)
+
+  // Configuration facturation
+  defaultCurrency String  @default("EUR")
+  defaultTaxRate  Decimal @default(0) @db.Decimal(5, 2)
+  invoicePrefix   String  @default("FAC")
+  quotePrefix     String  @default("DEV")
+
+  // Mentions légales
+  termsOfService String?
+  privacyPolicy  String?
+  legalNotice    String?
+
+  updatedAt DateTime @updatedAt
+
+  @@map("company_settings")
+}

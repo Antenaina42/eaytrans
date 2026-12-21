@@ -1,0 +1,53 @@
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth";
+import { isStaffRole } from "@/lib/permissions";
+import prisma from "@/lib/prisma";
+import { AdminSidebar } from "@/components/layout/admin-sidebar";
+import { DashboardHeader } from "@/components/layout/dashboard-header";
+
+export const dynamic = "force-dynamic";
+
+export default async function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const user = await getCurrentUser();
+  if (!user) {
+    redirect("/connexion");
+  }
+  if (!isStaffRole(user.role)) {
+    redirect("/client/dashboard");
+  }
+
+  const [unreadCount, pendingParcelsCount] = await Promise.all([
+    prisma.notification.count({
+      where: { userId: user.id, isRead: false },
+    }),
+    prisma.parcel.count({
+      where: { status: { in: ["DECLARED", "PENDING_VALIDATION"] } },
+    }),
+  ]);
+
+  return (
+    <div className="flex min-h-screen bg-[#F4F7FB]">
+      <AdminSidebar
+        role={user.role}
+        permissions={user.permissions}
+        pendingParcelsCount={pendingParcelsCount}
+        unreadNotificationsCount={unreadCount}
+      />
+      <div className="flex flex-1 flex-col min-w-0">
+        <DashboardHeader
+          mode="admin"
+          user={user}
+          unreadCount={unreadCount}
+          pendingParcelsCount={pendingParcelsCount}
+        />
+        <main className="flex-1 w-full mx-auto p-4 sm:p-6 lg:p-8">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}

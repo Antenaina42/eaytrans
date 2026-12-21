@@ -30,12 +30,22 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files (keep .env.example committed)
 .env*
+!.env.example
 
-# vercel
-.vercel
+# uploads (local runtime uploads)
+/uploads/*
+!/uploads/.gitkeep
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/src/generated/prisma
+
+# local agent tooling
+/.agents/
+/.claude/
+/.windsurf/
+/skills-lock.json
