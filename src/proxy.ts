@@ -2,6 +2,49 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
 import { isStaffRole } from "@/lib/permissions";
+import { getAuthSecret } from "@/lib/auth-secret";
+
+async function resolveSessionToken(request: NextRequest) {
+  const secret = getAuthSecret();
+  const hasSecureCookie = request.cookies.has("__Secure-next-auth.session-token");
+  const hasStandardCookie = request.cookies.has("next-auth.session-token");
+
+  if (hasSecureCookie) {
+    const token = await getToken({
+      req: request,
+      secret,
+      cookieName: "__Secure-next-auth.session-token",
+      secureCookie: true,
+    });
+    if (token) return token;
+  }
+
+  if (hasStandardCookie) {
+    const token = await getToken({
+      req: request,
+      secret,
+      cookieName: "next-auth.session-token",
+      secureCookie: false,
+    });
+    if (token) return token;
+  }
+
+  // Fallback: check default resolution (e.g. Authorization Bearer header or chunked cookies)
+  return (
+    (await getToken({
+      req: request,
+      secret,
+      cookieName: "__Secure-next-auth.session-token",
+      secureCookie: true,
+    })) ??
+    (await getToken({
+      req: request,
+      secret,
+      cookieName: "next-auth.session-token",
+      secureCookie: false,
+    }))
+  );
+}
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -13,13 +56,12 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const token = await getToken({
-    req: request,
-    secret: process.env.NEXTAUTH_SECRET,
-  });
+  const token = await resolveSessionToken(request);
 
   if (!token) {
-    const loginUrl = new URL("/connexion", request.url);
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/connexion";
+    loginUrl.search = "";
     loginUrl.searchParams.set("callbackUrl", pathname);
     return NextResponse.redirect(loginUrl);
   }
@@ -27,11 +69,17 @@ export async function proxy(request: NextRequest) {
   const role = token.role as string | undefined;
 
   if (isAdminRoute && !isStaffRole(role)) {
-    return NextResponse.redirect(new URL("/client/dashboard", request.url));
+    const clientUrl = request.nextUrl.clone();
+    clientUrl.pathname = "/client/dashboard";
+    clientUrl.search = "";
+    return NextResponse.redirect(clientUrl);
   }
 
   if (isClientRoute && isStaffRole(role)) {
-    return NextResponse.redirect(new URL("/admin/dashboard", request.url));
+    const adminUrl = request.nextUrl.clone();
+    adminUrl.pathname = "/admin/dashboard";
+    adminUrl.search = "";
+    return NextResponse.redirect(adminUrl);
   }
 
   return NextResponse.next();
