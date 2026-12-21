@@ -43,7 +43,7 @@ export function AdminSettingsClient({ initialData }: SettingsClientProps) {
   const [successMsg, setSuccessMsg] = useState("");
 
   // Company fields
-  const [companyName, setCompanyName] = useState(settings.companyName || "Exportation Plateforme");
+  const [companyName, setCompanyName] = useState(settings.companyName || "EAY Trans");
   const [email, setEmail] = useState(settings.email || "contact@exportation-plateforme.com");
   const [phone, setPhone] = useState(settings.phone || "+33 1 48 00 00 00");
   const [whatsapp, setWhatsapp] = useState(settings.whatsapp || "+33 6 00 00 00 00");

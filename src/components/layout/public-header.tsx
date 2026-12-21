@@ -29,7 +29,7 @@ const NAV_LINKS = [
 ];
 
 export function PublicHeader({
-  companyName = "Exportation Plateforme",
+  companyName = "EAY Trans",
 }: {
   companyName?: string;
 }) {

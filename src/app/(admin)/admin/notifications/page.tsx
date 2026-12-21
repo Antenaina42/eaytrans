@@ -6,7 +6,7 @@ import { serializePrisma } from "@/lib/utils";
 import { AdminNotificationsClient } from "@/components/admin/admin-notifications-client";
 
 export const metadata = {
-  title: "Notifications & Messages | Exportation Plateforme",
+  title: "Notifications & Messages | EAY Trans",
 };
 
 export default async function AdminNotificationsPage() {

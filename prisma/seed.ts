@@ -18,7 +18,7 @@ const adapter = new PrismaMariaDb({
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
-  console.log("🚀 Initialisation de la base de données Exportation Plateforme...");
+  console.log("🚀 Initialisation de la base de données EAY Trans...");
 
   // 1. Permissions & Rôles
   const permRecords = new Map<string, string>();
@@ -69,7 +69,7 @@ async function main() {
   if (!existingSettings) {
     await prisma.companySettings.create({
       data: {
-        companyName: "Exportation Plateforme",
+        companyName: "EAY Trans",
         email: "contact@exportation-plateforme.fr",
         phone: "+33 1 84 60 24 10",
         whatsapp: "+33 6 42 18 90 32",
@@ -102,7 +102,18 @@ async function main() {
         privacyPolicy:
           "Protection des données personnelles conforme au Règlement Général sur la Protection des Données (RGPD).",
         legalNotice:
-          "Exportation Plateforme SAS - Hub Logistique France -> Madagascar.",
+          "EAY Trans SAS - Hub Logistique France -> Madagascar.",
+      },
+    });
+  } else if (
+    existingSettings.companyName === "Exportation Plateforme" ||
+    existingSettings.companyName === "Exportation Platteforme"
+  ) {
+    await prisma.companySettings.update({
+      where: { id: existingSettings.id },
+      data: {
+        companyName: "EAY Trans",
+        legalNotice: "EAY Trans SAS - Hub Logistique France -> Madagascar.",
       },
     });
   }
@@ -118,7 +129,7 @@ async function main() {
     { type: "PAYMENT_RECEIPT", name: "Justificatif de paiement", headerText: "Attestation de règlement", footerText: "Merci pour votre confiance." },
     { type: "CONTAINER_MANIFEST", name: "Manifeste du conteneur", headerText: "Chargement consolidé certifié", footerText: "Document douanier et maritime." },
     { type: "PACKING_LIST", name: "Liste de colisage", headerText: "Packing List officielle", footerText: "Conforme au manifeste." },
-    { type: "SHIPMENT_REPORT", name: "Rapport d'expédition", headerText: "Suivi maritime France -> Madagascar", footerText: "Exportation Plateforme." },
+    { type: "SHIPMENT_REPORT", name: "Rapport d'expédition", headerText: "Suivi maritime France -> Madagascar", footerText: "EAY Trans." },
   ];
   for (const tpl of docTemplates) {
     await prisma.documentTemplate.upsert({

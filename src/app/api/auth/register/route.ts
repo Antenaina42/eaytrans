@@ -60,7 +60,7 @@ export async function POST(request: Request) {
         data: {
           userId: created.id,
           type: "SUCCESS",
-          title: "Bienvenue sur Exportation Plateforme",
+          title: "Bienvenue sur EAY Trans",
           message:
             "Votre compte client est actif. Vous pouvez dès maintenant déclarer vos colis vers Madagascar.",
           link: "/client/colis/nouveau",

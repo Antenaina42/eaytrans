@@ -24,7 +24,7 @@ export default async function ConfidentialitePage() {
                 Politique de Confidentialité &amp; RGPD
               </h1>
               <p className="text-xs text-slate-500">
-                Protection des données personnelles — {settings?.companyName || "Exportation Plateforme"}
+                Protection des données personnelles — {settings?.companyName || "EAY Trans"}
               </p>
             </div>
           </div>

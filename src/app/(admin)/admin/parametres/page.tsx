@@ -7,7 +7,7 @@ import { getNotificationChannelStatuses } from "@/lib/notifications";
 import { AdminSettingsClient } from "@/components/admin/admin-settings-client";
 
 export const metadata = {
-  title: "Paramètres & Configuration | Exportation Plateforme",
+  title: "Paramètres & Configuration | EAY Trans",
 };
 
 export default async function AdminSettingsPage() {

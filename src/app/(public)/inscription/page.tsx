@@ -24,7 +24,7 @@ export default async function InscriptionPage() {
           <div className="lg:col-span-5 relative maritime-gradient text-white p-8 sm:p-10 flex flex-col justify-between overflow-hidden">
             <img
               src="/images/warehouse-france.jpg"
-              alt="Entrepôt logistique Exportation Plateforme"
+              alt="Entrepôt logistique EAY Trans"
               className="absolute inset-0 h-full w-full object-cover opacity-20 mix-blend-luminosity"
             />
             <div className="relative z-10 space-y-5">

@@ -24,7 +24,7 @@ export default async function ConditionsGeneralesPage() {
                 Conditions Générales de Vente et de Transport
               </h1>
               <p className="text-xs text-slate-500">
-                {settings?.companyName || "Exportation Plateforme"} — Liaison maritime France → Madagascar
+                {settings?.companyName || "EAY Trans"} — Liaison maritime France → Madagascar
               </p>
             </div>
           </div>
@@ -39,7 +39,7 @@ export default async function ConditionsGeneralesPage() {
               1. Objet et champ d&apos;application
             </h2>
             <p>
-              Les présentes conditions régissent les prestations de collecte, réception en entrepôt, stockage temporaire, groupage en conteneur maritime et acheminement vers Madagascar assurées par {settings?.companyName || "Exportation Plateforme"}.
+              Les présentes conditions régissent les prestations de collecte, réception en entrepôt, stockage temporaire, groupage en conteneur maritime et acheminement vers Madagascar assurées par {settings?.companyName || "EAY Trans"}.
             </p>
             <h2 className="text-base font-bold text-[#0F2B5B] pt-2">
               2. Déclaration, pesée et mesurage réel
@@ -58,7 +58,7 @@ export default async function ConditionsGeneralesPage() {
             </h2>
             <p className="text-slate-600">
               {settings?.legalNotice ||
-                `${settings?.companyName || "Exportation Plateforme"} — ${
+                `${settings?.companyName || "EAY Trans"} — ${
                   settings?.warehouseAddress || "France"
                 }${settings?.registrationNumber ? ` • SIRET ${settings.registrationNumber}` : ""}`}
             </p>

@@ -62,7 +62,7 @@ export async function PATCH(request: Request) {
 
   const existing = await prisma.companySettings.findFirst();
   const data = {
-    companyName: body.companyName || "Exportation Plateforme",
+    companyName: body.companyName || "EAY Trans",
     email: body.email ?? null,
     phone: body.phone ?? null,
     whatsapp: body.whatsapp ?? null,

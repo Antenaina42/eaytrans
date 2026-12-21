@@ -6,7 +6,7 @@ import { serializePrisma } from "@/lib/utils";
 import { AdminWarehouseClient } from "@/components/admin/admin-warehouse-client";
 
 export const metadata = {
-  title: "Gestion Entrepôt | Exportation Plateforme",
+  title: "Gestion Entrepôt | EAY Trans",
 };
 
 export default async function AdminWarehousePage() {

@@ -18,7 +18,7 @@ export default async function PublicLayout({
 
   return (
     <div className="flex min-h-screen flex-col">
-      <PublicHeader companyName={settings?.companyName || "Exportation Plateforme"} />
+      <PublicHeader companyName={settings?.companyName || "EAY Trans"} />
       <main className="flex-1">{children}</main>
       <PublicFooter settings={settings} />
     </div>

@@ -6,7 +6,7 @@ import { serializePrisma } from "@/lib/utils";
 import { AdminDocumentsClient } from "@/components/admin/admin-documents-client";
 
 export const metadata = {
-  title: "Centre de Documents | Exportation Plateforme",
+  title: "Centre de Documents | EAY Trans",
 };
 
 export default async function AdminDocumentsPage() {

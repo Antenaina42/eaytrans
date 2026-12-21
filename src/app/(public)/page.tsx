@@ -1,5 +1,6 @@
 import prisma from "@/lib/prisma";
-import { serializePrisma, toNumber } from "@/lib/utils";
+import { toNumber } from "@/lib/utils";
+import { listPickupSchedulesSafe } from "@/lib/pickup-schedules";
 import { HeroSection } from "@/components/landing/hero-section";
 import { HowItWorksSection } from "@/components/landing/how-it-works";
 import { ServicesSection } from "@/components/landing/services-section";
@@ -42,16 +43,24 @@ export default async function LandingPage() {
         where: { fromCurrency: "EUR", toCurrency: "MGA" },
         orderBy: { effectiveDate: "desc" },
       }),
-      prisma.pickupSchedule.findMany({
-        where: { isPublished: true, status: { in: ["OPEN", "FULL"] } },
-        orderBy: { collectionDate: "asc" },
-        take: 6,
-      }),
+      listPickupSchedulesSafe({ publicOnly: true, take: 6 }),
     ]);
 
     schedules = dbSchedules.map((s) => ({
-      ...s,
+      id: s.id,
+      title: s.title,
+      city: s.city,
+      postalCode: s.postalCode,
+      region: s.region,
+      meetingPoint: s.meetingPoint,
       collectionDate: s.collectionDate.toISOString(),
+      startTime: s.startTime,
+      endTime: s.endTime,
+      driverName: s.driverName,
+      contactPhone: s.contactPhone,
+      notes: s.notes,
+      status: s.status,
+      isPublished: s.isPublished,
     }));
 
     if (settings?.defaultDeparturePort) departurePort = settings.defaultDeparturePort;

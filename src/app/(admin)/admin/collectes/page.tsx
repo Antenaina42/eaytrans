@@ -2,7 +2,8 @@ import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { hasPermission, isStaffRole } from "@/lib/permissions";
-import { serializePrisma, toNumber } from "@/lib/utils";
+import { toNumber } from "@/lib/utils";
+import { listPickupSchedulesSafe } from "@/lib/pickup-schedules";
 import { AdminPickupsClient } from "@/components/admin/admin-pickups-client";
 
 export const dynamic = "force-dynamic";
@@ -16,42 +17,61 @@ export default async function AdminCollectesPage() {
     redirect("/admin/dashboard");
   }
 
-  const [rawPickups, agents, rawSchedules] = await Promise.all([
-    prisma.pickupRequest.findMany({
-      orderBy: { createdAt: "desc" },
-      include: {
-        parcel: {
-          include: {
-            clientProfile: {
-              include: { user: { select: { firstName: true, lastName: true, phone: true } } },
+  let rawPickups: Awaited<ReturnType<typeof prisma.pickupRequest.findMany<{
+    include: {
+      parcel: {
+        include: {
+          clientProfile: {
+            include: { user: { select: { firstName: true; lastName: true; phone: true } } };
+          };
+        };
+      };
+      assignments: {
+        include: { agent: { select: { id: true; firstName: true; lastName: true; phone: true } } };
+      };
+    };
+  }>>> = [];
+  let agents: { id: string; firstName: string; lastName: string; phone: string | null }[] = [];
+
+  try {
+    [rawPickups, agents] = await Promise.all([
+      prisma.pickupRequest.findMany({
+        orderBy: { createdAt: "desc" },
+        include: {
+          parcel: {
+            include: {
+              clientProfile: {
+                include: { user: { select: { firstName: true, lastName: true, phone: true } } },
+              },
             },
           },
+          assignments: {
+            include: { agent: { select: { id: true, firstName: true, lastName: true, phone: true } } },
+            orderBy: { createdAt: "desc" },
+            take: 1,
+          },
         },
-        assignments: {
-          include: { agent: { select: { id: true, firstName: true, lastName: true, phone: true } } },
-          orderBy: { createdAt: "desc" },
-          take: 1,
+      }),
+      prisma.user.findMany({
+        where: {
+          role: { in: ["COLLECTION_AGENT", "LOGISTICS_AGENT", "ADMIN", "SUPER_ADMIN"] },
+          isActive: true,
         },
-      },
-    }),
-    prisma.user.findMany({
-      where: {
-        role: { in: ["COLLECTION_AGENT", "LOGISTICS_AGENT", "ADMIN", "SUPER_ADMIN"] },
-        isActive: true,
-      },
-      select: { id: true, firstName: true, lastName: true, phone: true },
-    }),
-    prisma.pickupSchedule.findMany({
-      orderBy: { collectionDate: "asc" },
-    }),
-  ]);
+        select: { id: true, firstName: true, lastName: true, phone: true },
+      }),
+    ]);
+  } catch (err) {
+    console.error("[AdminCollectesPage] Error loading pickups/agents:", err);
+  }
+
+  const rawSchedules = await listPickupSchedulesSafe();
 
   const pickups = rawPickups.map((p) => ({
     id: p.id,
     parcelId: p.parcelId,
-    parcelRef: p.parcel.reference,
-    parcelName: p.parcel.name,
-    weightKg: toNumber(p.parcel.weightKg),
+    parcelRef: p.parcel?.reference || p.parcelId,
+    parcelName: p.parcel?.name || "Colis",
+    weightKg: toNumber(p.parcel?.weightKg ?? 0),
     address: p.address,
     address2: p.address2,
     postalCode: p.postalCode,
@@ -63,6 +83,24 @@ export default async function AdminCollectesPage() {
     status: p.status,
     isDemo: p.isDemo,
     assignedAgent: p.assignments[0]?.agent ?? null,
+  }));
+
+  const serializedSchedules = rawSchedules.map((s) => ({
+    id: s.id,
+    title: s.title,
+    city: s.city,
+    postalCode: s.postalCode,
+    region: s.region,
+    meetingPoint: s.meetingPoint,
+    collectionDate: s.collectionDate.toISOString(),
+    startTime: s.startTime,
+    endTime: s.endTime,
+    driverName: s.driverName,
+    contactPhone: s.contactPhone,
+    notes: s.notes,
+    status: s.status,
+    isPublished: s.isPublished,
+    isDemo: s.isDemo,
   }));
 
   return (
@@ -78,10 +116,7 @@ export default async function AdminCollectesPage() {
 
       <AdminPickupsClient
         initialPickups={pickups}
-        initialSchedules={rawSchedules.map((s) => ({
-          ...s,
-          collectionDate: s.collectionDate.toISOString(),
-        }))}
+        initialSchedules={serializedSchedules}
         agents={agents}
       />
     </div>

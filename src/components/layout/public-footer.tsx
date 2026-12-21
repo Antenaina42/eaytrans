@@ -16,7 +16,7 @@ export interface FooterSettings {
 }
 
 export function PublicFooter({ settings }: { settings?: FooterSettings | null }) {
-  const companyName = settings?.companyName || "Exportation Plateforme";
+  const companyName = settings?.companyName || "EAY Trans";
   const address =
     [settings?.address, settings?.postalCode, settings?.city, settings?.country]
       .filter(Boolean)

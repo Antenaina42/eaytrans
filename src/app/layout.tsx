@@ -16,8 +16,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Exportation Plateforme | Groupage & Fret Maritime France → Madagascar",
-    template: "%s | Exportation Plateforme",
+    default: "EAY Trans | Groupage & Fret Maritime France → Madagascar",
+    template: "%s | EAY Trans",
   },
   description:
     "Plateforme logistique internationale spécialisée dans la collecte, la réception, le groupage en conteneur et l'exportation maritime de colis depuis la France vers Madagascar.",

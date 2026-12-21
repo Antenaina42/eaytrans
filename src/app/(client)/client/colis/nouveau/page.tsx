@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
-import { serializePrisma, toNumber } from "@/lib/utils";
+import { toNumber } from "@/lib/utils";
+import { listPickupSchedulesSafe } from "@/lib/pickup-schedules";
 import { NewParcelForm } from "@/components/client/new-parcel-form";
 
 export const dynamic = "force-dynamic";
@@ -30,17 +31,11 @@ export default async function ClientNouveauColisPage({
         where: { isActive: true },
         orderBy: [{ isDefault: "desc" }, { createdAt: "asc" }],
       }),
-      prisma.pickupSchedule.findMany({
-        where: {
-          isPublished: true,
-          status: "OPEN",
-        },
-        orderBy: { collectionDate: "asc" },
-      }),
+      listPickupSchedulesSafe({ publicOnly: true }),
     ]);
 
   const warehouseInfo = {
-    name: warehouse?.name || settings?.companyName || "Entrepôt Exportation Plateforme France",
+    name: warehouse?.name || settings?.companyName || "Entrepôt EAY Trans France",
     address:
       settings?.warehouseAddress ||
       (warehouse

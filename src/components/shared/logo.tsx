@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 export function BrandLogo({
   href = "/",
-  companyName = "Exportation Plateforme",
+  companyName = "EAY Trans",
   light = false,
   compact = false,
 }: {

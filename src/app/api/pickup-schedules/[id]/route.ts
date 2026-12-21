@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { hasPermission, isStaffRole } from "@/lib/permissions";
 import { serializePrisma } from "@/lib/utils";
 import { extractRequestMeta, logActivity } from "@/lib/audit";
+import { ensurePickupSchedulesTable } from "@/lib/pickup-schedules";
 
 const updateSchema = z.object({
   title: z.string().min(3).optional(),
@@ -33,6 +34,7 @@ export async function PATCH(
     return Response.json({ error: "Permissions insuffisantes" }, { status: 403 });
   }
 
+  await ensurePickupSchedulesTable();
   const { id } = await context.params;
   const body = await request.json();
   const parsed = updateSchema.safeParse(body);
@@ -87,6 +89,7 @@ export async function DELETE(
     return Response.json({ error: "Permissions insuffisantes" }, { status: 403 });
   }
 
+  await ensurePickupSchedulesTable();
   const { id } = await context.params;
   await prisma.pickupSchedule.delete({ where: { id } });
 

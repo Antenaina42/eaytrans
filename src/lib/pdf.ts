@@ -1,6 +1,5 @@
 import crypto from "node:crypto";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
-import QRCode from "qrcode";
 import prisma from "@/lib/prisma";
 import { formatDate, formatDateTime, toNumber } from "@/lib/utils";
 import {
@@ -52,7 +51,6 @@ async function createBaseDocument(params: {
   subtitle: string;
   reference: string;
   docType: DocumentKind;
-  qrPayload?: string;
 }) {
   const [settings, template] = await Promise.all([
     prisma.companySettings.findFirst(),
@@ -87,7 +85,7 @@ async function createBaseDocument(params: {
     color: electric,
   });
 
-  const companyName = safePdf(settings?.companyName || "Exportation Plateforme");
+  const companyName = safePdf(settings?.companyName || "EAY Trans");
   page.drawText(companyName, {
     x: 40,
     y: 805,
@@ -162,29 +160,6 @@ async function createBaseDocument(params: {
     });
   }
 
-  // QR Code if provided
-  if (params.qrPayload) {
-    try {
-      const qrDataUrl = await QRCode.toDataURL(params.qrPayload, {
-        width: 140,
-        margin: 1,
-      });
-      const base64 = qrDataUrl.split(",")[1];
-      if (base64) {
-        const pngBytes = Buffer.from(base64, "base64");
-        const qrImage = await pdfDoc.embedPng(pngBytes);
-        page.drawImage(qrImage, {
-          x: 492,
-          y: 655,
-          width: 65,
-          height: 65,
-        });
-      }
-    } catch {
-      // Ignore QR embed issue
-    }
-  }
-
   // Subtitle
   page.drawText(safePdf(params.subtitle), {
     x: 40,
@@ -204,7 +179,7 @@ async function createBaseDocument(params: {
       [
         settings?.registrationNumber ? `SIRET: ${settings.registrationNumber}` : null,
         settings?.vatNumber ? `TVA: ${settings.vatNumber}` : null,
-        "Document genere automatiquement par Exportation Plateforme.",
+        "Document genere automatiquement par EAY Trans.",
       ]
         .filter(Boolean)
         .join(" | ")
@@ -504,7 +479,6 @@ export async function generateParcelPdf(
     subtitle: titles[kind].subtitle,
     reference: parcel.reference,
     docType: kind,
-    qrPayload: `${parcel.reference}|${parcel.status}|${toNumber(parcel.actualWeightKg ?? parcel.weightKg).toFixed(2)}kg`,
   });
 
   const { page, drawKeyValue, drawSectionBox, drawElectronicSignature, fontBold, fontRegular, colors } = base;
@@ -733,7 +707,6 @@ export async function generateInvoiceOrQuotePdf(
       subtitle: `Estimation tarifaire ${quote.quoteNumber}`,
       reference: quote.quoteNumber,
       docType: "QUOTE",
-      qrPayload: quote.quoteNumber,
     });
 
     const { page, drawKeyValue, drawSectionBox, fontBold, fontRegular, colors } = base;
@@ -842,7 +815,6 @@ export async function generateInvoiceOrQuotePdf(
     } - ${invoice.invoiceNumber}`,
     reference: invoice.invoiceNumber,
     docType: kind,
-    qrPayload: invoice.invoiceNumber,
   });
 
   const { page, drawKeyValue, drawSectionBox, fontBold, fontRegular, colors } = base;
@@ -1010,7 +982,6 @@ export async function generateContainerOrShipmentPdf(
     subtitle: `${titles[kind]} - Conteneur ${container.containerNumber}`,
     reference: shipment?.reference || container.containerNumber,
     docType: kind,
-    qrPayload: container.containerNumber,
   });
 
   const { page, drawKeyValue, drawSectionBox, fontBold, fontRegular, colors } = base;

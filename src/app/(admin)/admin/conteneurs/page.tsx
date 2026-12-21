@@ -7,7 +7,7 @@ import { serializePrisma } from "@/lib/utils";
 import { AdminContainersClient } from "@/components/admin/admin-containers-client";
 
 export const metadata = {
-  title: "Conteneurs Maritimes | Exportation Plateforme",
+  title: "Conteneurs Maritimes | EAY Trans",
 };
 
 export default async function AdminContainersPage() {

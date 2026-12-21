@@ -6,7 +6,7 @@ import { serializePrisma } from "@/lib/utils";
 import { AdminUsersClient } from "@/components/admin/admin-users-client";
 
 export const metadata = {
-  title: "Gestion Utilisateurs & RBAC | Exportation Plateforme",
+  title: "Gestion Utilisateurs & RBAC | EAY Trans",
 };
 
 export default async function AdminUsersPage() {

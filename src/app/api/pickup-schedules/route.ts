@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { hasPermission, isStaffRole } from "@/lib/permissions";
 import { serializePrisma } from "@/lib/utils";
 import { extractRequestMeta, logActivity } from "@/lib/audit";
+import { ensurePickupSchedulesTable } from "@/lib/pickup-schedules";
 
 const scheduleSchema = z.object({
   title: z.string().min(3, "Titre requis (min. 3 caractères)"),
@@ -22,6 +23,7 @@ const scheduleSchema = z.object({
 });
 
 export async function GET(request: Request) {
+  await ensurePickupSchedulesTable();
   const { searchParams } = new URL(request.url);
   const publicOnly = searchParams.get("public") === "1";
 
@@ -58,6 +60,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Permissions insuffisantes" }, { status: 403 });
   }
 
+  await ensurePickupSchedulesTable();
   const body = await request.json();
   const parsed = scheduleSchema.safeParse(body);
   if (!parsed.success) {

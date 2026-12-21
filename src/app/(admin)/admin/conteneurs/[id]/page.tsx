@@ -8,7 +8,7 @@ import { serializePrisma } from "@/lib/utils";
 import { AdminContainerDetailClient } from "@/components/admin/admin-container-detail-client";
 
 export const metadata = {
-  title: "Détail Conteneur & Empotage 3D | Exportation Plateforme",
+  title: "Détail Conteneur & Empotage 3D | EAY Trans",
 };
 
 export default async function AdminContainerDetailPage({

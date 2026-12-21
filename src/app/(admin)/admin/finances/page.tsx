@@ -6,7 +6,7 @@ import { serializePrisma } from "@/lib/utils";
 import { AdminFinancesClient } from "@/components/admin/admin-finances-client";
 
 export const metadata = {
-  title: "Finances & Facturation | Exportation Plateforme",
+  title: "Finances & Facturation | EAY Trans",
 };
 
 export default async function AdminFinancesPage() {

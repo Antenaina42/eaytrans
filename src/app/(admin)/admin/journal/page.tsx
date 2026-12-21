@@ -6,7 +6,7 @@ import { serializePrisma } from "@/lib/utils";
 import { AdminJournalClient } from "@/components/admin/admin-journal-client";
 
 export const metadata = {
-  title: "Journal d'Audit | Exportation Plateforme",
+  title: "Journal d'Audit | EAY Trans",
 };
 
 export default async function AdminJournalPage() {
