@@ -1,13 +1,20 @@
 import "dotenv/config";
-import { Pool } from "pg";
-import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import { PrismaClient, UserRole } from "../src/generated/prisma/client";
 import bcrypt from "bcryptjs";
 import { ALL_PERMISSIONS, ROLE_PERMISSIONS_MAP } from "../src/lib/permissions";
 import { calculateVolumeM3 } from "../src/lib/utils";
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-const adapter = new PrismaPg(pool);
+const parsedUrl = new URL(process.env.DATABASE_URL!);
+const adapter = new PrismaMariaDb({
+  host: parsedUrl.hostname || "localhost",
+  port: parsedUrl.port ? Number(parsedUrl.port) : 3306,
+  user: decodeURIComponent(parsedUrl.username),
+  password: decodeURIComponent(parsedUrl.password),
+  database: parsedUrl.pathname.replace(/^\//, ""),
+  connectionLimit: 5,
+  allowPublicKeyRetrieval: true,
+});
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
@@ -876,5 +883,4 @@ main()
   })
   .finally(async () => {
     await prisma.$disconnect();
-    await pool.end();
   });

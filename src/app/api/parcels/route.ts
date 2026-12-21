@@ -48,17 +48,17 @@ export async function GET(request: Request) {
     ...(q
       ? {
           OR: [
-            { reference: { contains: q, mode: "insensitive" as const } },
-            { name: { contains: q, mode: "insensitive" as const } },
+            { reference: { contains: q } },
+            { name: { contains: q } },
             ...(staff
               ? [
                   {
                     clientProfile: {
                       user: {
                         OR: [
-                          { firstName: { contains: q, mode: "insensitive" as const } },
-                          { lastName: { contains: q, mode: "insensitive" as const } },
-                          { email: { contains: q, mode: "insensitive" as const } },
+                          { firstName: { contains: q } },
+                          { lastName: { contains: q } },
+                          { email: { contains: q } },
                         ],
                       },
                     },

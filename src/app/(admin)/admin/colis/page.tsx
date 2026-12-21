@@ -33,14 +33,14 @@ export default async function AdminColisPage({
       ...(q
         ? {
             OR: [
-              { reference: { contains: q, mode: "insensitive" } },
-              { name: { contains: q, mode: "insensitive" } },
+              { reference: { contains: q } },
+              { name: { contains: q } },
               {
                 clientProfile: {
                   user: {
                     OR: [
-                      { firstName: { contains: q, mode: "insensitive" } },
-                      { lastName: { contains: q, mode: "insensitive" } },
+                      { firstName: { contains: q } },
+                      { lastName: { contains: q } },
                     ],
                   },
                 },

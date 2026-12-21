@@ -8,7 +8,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
 }
 
 // ============================================
@@ -102,12 +102,12 @@ model Account {
   type              String
   provider          String
   providerAccountId String
-  refresh_token     String?
-  access_token      String?
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
   expires_at        Int?
   token_type        String?
   scope             String?
-  id_token          String?
+  id_token          String? @db.Text
   session_state     String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -149,7 +149,7 @@ model ClientProfile {
   city                 String?
   postalCode           String?
   country              String    @default("France")
-  notes                String?
+  notes                String?   @db.Text
   clientRef            String    @unique @default(cuid())
   gdprConsentAt        DateTime?
   gdprMarketingConsent Boolean   @default(false)
@@ -213,12 +213,12 @@ model Parcel {
   reference       String         @unique
   clientProfileId String
   name            String
-  description     String?
+  description     String?        @db.Text
   category        ParcelCategory @default(OTHER)
   quantity        Int            @default(1)
   declaredValue   Decimal?       @db.Decimal(12, 2)
   declaredCurrency String        @default("EUR")
-  comment         String?
+  comment         String?        @db.Text
   isDemo          Boolean        @default(false)
 
   // Dimensions déclarées par le client
@@ -310,7 +310,7 @@ model PickupRequest {
   country            String       @default("France")
   contactName        String
   contactPhone       String
-  accessInstructions String?
+  accessInstructions String?      @db.Text
   preferredDate      DateTime?
   preferredSlot      String?
   latitude           Decimal?     @db.Decimal(10, 8)
@@ -361,8 +361,8 @@ model Warehouse {
   country      String  @default("France")
   phone        String?
   email        String?
-  openingHours String?
-  instructions String?
+  openingHours String? @db.Text
+  instructions String? @db.Text
   isActive     Boolean @default(true)
 
   createdAt DateTime @default(now())
@@ -402,7 +402,7 @@ model WarehouseReception {
   measuredHeightCm Decimal? @db.Decimal(10, 2)
   measuredVolumeM3 Decimal? @db.Decimal(10, 6)
   condition        String?
-  observations     String?
+  observations     String?  @db.Text
   isDemo           Boolean  @default(false)
 
   receivedAt       DateTime @default(now())
@@ -512,7 +512,7 @@ model Container {
   alertThreshold50     Boolean         @default(true)
   alertThreshold75     Boolean         @default(true)
   alertThreshold90     Boolean         @default(true)
-  alertThresholds      Json            @default("[50, 75, 90, 100]")
+  alertThresholds      Json?
 
   createdAt            DateTime        @default(now())
   updatedAt            DateTime        @updatedAt
@@ -795,7 +795,7 @@ model Notification {
   channel        String           @default("IN_APP")
   deliveryStatus String           @default("DELIVERED")
   title          String
-  message        String
+  message        String           @db.Text
   link           String?
   isRead         Boolean          @default(false)
   metadata       Json?
@@ -814,7 +814,7 @@ model ContactMessage {
   email     String
   phone     String?
   subject   String
-  message   String
+  message   String   @db.Text
   isRead    Boolean  @default(false)
   createdAt DateTime @default(now())
 
@@ -853,9 +853,9 @@ model DocumentTemplate {
   id            String   @id @default(cuid())
   type          String   @unique
   name          String
-  headerText    String?
-  footerText    String?
-  legalMentions String?
+  headerText    String?  @db.Text
+  footerText    String?  @db.Text
+  legalMentions String?  @db.Text
   showLogo      Boolean  @default(true)
   isActive      Boolean  @default(true)
   updatedAt     DateTime @updatedAt
@@ -885,15 +885,15 @@ model CompanySettings {
   defaultArrivalCountry   String  @default("Madagascar")
 
   // Heures d'ouverture entrepôt
-  warehouseOpeningHours String?
-  warehouseAddress      String?
-  dropOffInstructions   String?
+  warehouseOpeningHours String? @db.Text
+  warehouseAddress      String? @db.Text
+  dropOffInstructions   String? @db.Text
 
   // Seuils d'alerte conteneur
   containerAlertThreshold50 Boolean @default(true)
   containerAlertThreshold75 Boolean @default(true)
   containerAlertThreshold90 Boolean @default(true)
-  containerAlertThresholds  Json    @default("[50, 75, 90, 100]")
+  containerAlertThresholds  Json?
 
   // Modules & Intégrations
   financialModuleEnabled  Boolean @default(true)
@@ -908,9 +908,9 @@ model CompanySettings {
   quotePrefix     String  @default("DEV")
 
   // Mentions légales
-  termsOfService String?
-  privacyPolicy  String?
-  legalNotice    String?
+  termsOfService String? @db.Text
+  privacyPolicy  String? @db.Text
+  legalNotice    String? @db.Text
 
   updatedAt DateTime @updatedAt
 

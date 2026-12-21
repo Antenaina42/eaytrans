@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
-  serverExternalPackages: ["bcryptjs", "pg"],
+  serverExternalPackages: ["bcryptjs", "mysql2", "mariadb"],
   turbopack: {
     rules: {
       "*.css": {

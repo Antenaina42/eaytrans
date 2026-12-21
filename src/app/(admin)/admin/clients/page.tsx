@@ -27,15 +27,15 @@ export default async function AdminClientsPage({
     where: q
       ? {
           OR: [
-            { clientRef: { contains: q, mode: "insensitive" } },
-            { companyName: { contains: q, mode: "insensitive" } },
-            { city: { contains: q, mode: "insensitive" } },
+            { clientRef: { contains: q } },
+            { companyName: { contains: q } },
+            { city: { contains: q } },
             {
               user: {
                 OR: [
-                  { firstName: { contains: q, mode: "insensitive" } },
-                  { lastName: { contains: q, mode: "insensitive" } },
-                  { email: { contains: q, mode: "insensitive" } },
+                  { firstName: { contains: q } },
+                  { lastName: { contains: q } },
+                  { email: { contains: q } },
                 ],
               },
             },
