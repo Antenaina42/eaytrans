@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Calendar, Clock, MapPin, Phone, Truck } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { cn, formatDate } from "@/lib/utils";
+import { cn, formatDateRange } from "@/lib/utils";
 import { PICKUP_SCHEDULE_STATUS_META } from "@/lib/constants";
 
 export interface PublicScheduleCard {
@@ -13,6 +13,7 @@ export interface PublicScheduleCard {
   region: string | null;
   meetingPoint: string;
   collectionDate: string;
+  collectionEndDate?: string | null;
   startTime: string;
   endTime: string;
   contactPhone: string | null;
@@ -69,7 +70,15 @@ export function PickupScheduleSection({
             {schedules.map((s) => {
               const meta = PICKUP_SCHEDULE_STATUS_META[s.status] || PICKUP_SCHEDULE_STATUS_META.OPEN;
               const dt = new Date(s.collectionDate);
+              const endDt = s.collectionEndDate ? new Date(s.collectionEndDate) : null;
               const day = dt.toLocaleDateString("fr-FR", { day: "2-digit" });
+              const endDay = endDt ? endDt.toLocaleDateString("fr-FR", { day: "2-digit" }) : null;
+              const isRange =
+                !!endDt &&
+                !Number.isNaN(endDt.getTime()) &&
+                (endDt.getDate() !== dt.getDate() ||
+                  endDt.getMonth() !== dt.getMonth() ||
+                  endDt.getFullYear() !== dt.getFullYear());
               const month = dt.toLocaleDateString("fr-FR", { month: "short" });
               const isOpen = s.status === "OPEN";
 
@@ -81,8 +90,10 @@ export function PickupScheduleSection({
                   <div className="space-y-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
-                        <div className="flex flex-col items-center justify-center rounded-xl bg-[#0F2B5B] text-white px-3 py-2 min-w-[56px]">
-                          <span className="text-lg font-extrabold leading-none">{day}</span>
+                        <div className="flex flex-col items-center justify-center rounded-xl bg-[#0F2B5B] text-white px-3 py-2 min-w-[60px]">
+                          <span className="text-base font-extrabold leading-none whitespace-nowrap">
+                            {isRange && endDay ? `${day}-${endDay}` : day}
+                          </span>
                           <span className="text-[10px] uppercase tracking-wider text-sky-300 mt-1">
                             {month}
                           </span>
@@ -126,9 +137,9 @@ export function PickupScheduleSection({
                     )}
                   </div>
 
-                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                    <span className="text-[11px] text-slate-400">
-                      Date : {formatDate(s.collectionDate)}
+                  <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11px] font-medium text-slate-500">
+                      {formatDateRange(s.collectionDate, s.collectionEndDate)}
                     </span>
                     <Link
                       href={`/client/colis/nouveau?scheduleId=${s.id}`}

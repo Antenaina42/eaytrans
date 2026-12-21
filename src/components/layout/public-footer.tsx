@@ -153,10 +153,24 @@ export function PublicFooter({ settings }: { settings?: FooterSettings | null })
           </div>
         </div>
 
-        <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <p>
-            © {new Date().getFullYear()} {companyName}. Tous droits réservés.
-          </p>
+        <div className="mt-12 pt-6 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-400 text-center md:text-left">
+          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3">
+            <p>
+              © {new Date().getFullYear()} {companyName}. Tous droits réservés.
+            </p>
+            <span className="hidden sm:inline text-slate-600">•</span>
+            <p>
+              Créé par{" "}
+              <a
+                href="https://m-itlevelup.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-sky-300 hover:text-white underline underline-offset-2 transition-colors"
+              >
+                M-IT LevelUp
+              </a>
+            </p>
+          </div>
           <div className="flex items-center gap-4">
             <Link href="/conditions-generales" className="hover:text-white">
               CGU / CGV

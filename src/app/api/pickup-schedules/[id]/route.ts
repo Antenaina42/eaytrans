@@ -13,6 +13,7 @@ const updateSchema = z.object({
   region: z.string().optional().nullable(),
   meetingPoint: z.string().min(3).optional(),
   collectionDate: z.string().optional(),
+  collectionEndDate: z.string().optional().nullable(),
   startTime: z.string().optional(),
   endTime: z.string().optional(),
   driverName: z.string().optional().nullable(),
@@ -45,6 +46,15 @@ export async function PATCH(
     );
   }
 
+  if (parsed.data.collectionDate && parsed.data.collectionEndDate) {
+    if (new Date(parsed.data.collectionEndDate).getTime() < new Date(parsed.data.collectionDate).getTime()) {
+      return Response.json(
+        { error: "La date de fin doit être postérieure ou égale à la date de début." },
+        { status: 400 }
+      );
+    }
+  }
+
   const updated = await prisma.pickupSchedule.update({
     where: { id },
     data: {
@@ -54,6 +64,9 @@ export async function PATCH(
       ...(parsed.data.region !== undefined && { region: parsed.data.region?.trim() || null }),
       ...(parsed.data.meetingPoint !== undefined && { meetingPoint: parsed.data.meetingPoint.trim() }),
       ...(parsed.data.collectionDate !== undefined && { collectionDate: new Date(parsed.data.collectionDate) }),
+      ...(parsed.data.collectionEndDate !== undefined && {
+        collectionEndDate: parsed.data.collectionEndDate ? new Date(parsed.data.collectionEndDate) : null,
+      }),
       ...(parsed.data.startTime !== undefined && { startTime: parsed.data.startTime.trim() }),
       ...(parsed.data.endTime !== undefined && { endTime: parsed.data.endTime.trim() }),
       ...(parsed.data.driverName !== undefined && { driverName: parsed.data.driverName?.trim() || null }),

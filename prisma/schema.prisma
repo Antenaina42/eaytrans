@@ -361,9 +361,10 @@ model PickupSchedule {
   city           String
   postalCode     String?
   region         String?
-  meetingPoint   String               @db.Text
-  collectionDate DateTime
-  startTime      String
+  meetingPoint      String               @db.Text
+  collectionDate    DateTime
+  collectionEndDate DateTime?
+  startTime         String
   endTime        String
   driverName     String?
   contactPhone   String?

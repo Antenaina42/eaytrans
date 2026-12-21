@@ -29,7 +29,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { PICKUP_SCHEDULE_STATUS_META, PICKUP_STATUS_META } from "@/lib/constants";
-import { formatDate } from "@/lib/utils";
+import { formatDate, formatDateRange } from "@/lib/utils";
 import type { PickupStatus } from "@/types";
 
 export interface SerializedAdminPickup {
@@ -59,6 +59,7 @@ export interface SerializedPickupSchedule {
   region: string | null;
   meetingPoint: string;
   collectionDate: string;
+  collectionEndDate: string | null;
   startTime: string;
   endTime: string;
   driverName: string | null;
@@ -100,6 +101,7 @@ export function AdminPickupsClient({
   const [region, setRegion] = useState("");
   const [meetingPoint, setMeetingPoint] = useState("");
   const [collectionDate, setCollectionDate] = useState("");
+  const [collectionEndDate, setCollectionEndDate] = useState("");
   const [startTime, setStartTime] = useState("09:00");
   const [endTime, setEndTime] = useState("13:00");
   const [driverName, setDriverName] = useState("");
@@ -116,6 +118,7 @@ export function AdminPickupsClient({
     setRegion("");
     setMeetingPoint("");
     setCollectionDate("");
+    setCollectionEndDate("");
     setStartTime("09:00");
     setEndTime("13:00");
     setDriverName(agents[0] ? `${agents[0].firstName} ${agents[0].lastName}` : "");
@@ -134,6 +137,9 @@ export function AdminPickupsClient({
     setRegion(s.region || "");
     setMeetingPoint(s.meetingPoint);
     setCollectionDate(new Date(s.collectionDate).toISOString().slice(0, 10));
+    setCollectionEndDate(
+      s.collectionEndDate ? new Date(s.collectionEndDate).toISOString().slice(0, 10) : ""
+    );
     setStartTime(s.startTime);
     setEndTime(s.endTime);
     setDriverName(s.driverName || "");
@@ -155,6 +161,7 @@ export function AdminPickupsClient({
         region: region || null,
         meetingPoint,
         collectionDate,
+        collectionEndDate: collectionEndDate || null,
         startTime,
         endTime,
         driverName: driverName || null,
@@ -367,10 +374,10 @@ export function AdminPickupsClient({
                     <div className="space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             <span className="inline-flex items-center gap-1 rounded-lg bg-sky-50 border border-sky-200 px-2.5 py-1 text-xs font-bold text-[#0F2B5B]">
                               <Calendar className="size-3.5 text-sky-600" />
-                              {formatDate(s.collectionDate)}
+                              {formatDateRange(s.collectionDate, s.collectionEndDate)}
                             </span>
                             <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600">
                               <Clock className="size-3.5 text-slate-400" />
@@ -766,19 +773,34 @@ export function AdminPickupsClient({
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 block mb-1">
-                    Date précise *
+                    Date de début *
                   </label>
                   <Input
                     type="date"
                     value={collectionDate}
                     onChange={(e) => setCollectionDate(e.target.value)}
                     required
-                    className="text-xs"
+                    className="text-xs h-10"
                   />
                 </div>
+                <div>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">
+                    Date de fin (intervalle)
+                  </label>
+                  <Input
+                    type="date"
+                    value={collectionEndDate}
+                    min={collectionDate || undefined}
+                    onChange={(e) => setCollectionEndDate(e.target.value)}
+                    className="text-xs h-10"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 block mb-1">
                     Heure début *
@@ -788,7 +810,7 @@ export function AdminPickupsClient({
                     value={startTime}
                     onChange={(e) => setStartTime(e.target.value)}
                     required
-                    className="text-xs"
+                    className="text-xs h-10"
                   />
                 </div>
                 <div>
@@ -800,7 +822,7 @@ export function AdminPickupsClient({
                     value={endTime}
                     onChange={(e) => setEndTime(e.target.value)}
                     required
-                    className="text-xs"
+                    className="text-xs h-10"
                   />
                 </div>
               </div>

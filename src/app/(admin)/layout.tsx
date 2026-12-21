@@ -38,7 +38,7 @@ export default async function AdminLayout({
         pendingParcelsCount={pendingParcelsCount}
         unreadNotificationsCount={unreadCount}
       />
-      <div className="flex flex-1 flex-col min-w-0">
+      <div className="flex flex-1 flex-col min-w-0 lg:pl-68">
         <DashboardHeader
           mode="admin"
           user={user}

@@ -238,10 +238,8 @@ export function AdminSidebar(props: {
   unreadNotificationsCount?: number;
 }) {
   return (
-    <aside className="hidden lg:block w-68 shrink-0 border-r border-slate-200/80">
-      <div className="sticky top-0 h-screen">
-        <AdminSidebarNav {...props} />
-      </div>
+    <aside className="hidden lg:flex lg:flex-col fixed inset-y-0 left-0 z-30 w-68 border-r border-slate-200/80 bg-[#081733]">
+      <AdminSidebarNav {...props} />
     </aside>
   );
 }

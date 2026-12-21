@@ -23,7 +23,7 @@ import {
 import { toast } from "sonner";
 import { ParcelCategory, ReceptionMode } from "@/generated/prisma/enums";
 import { PARCEL_CATEGORY_META, PICKUP_TIME_SLOTS } from "@/lib/constants";
-import { calculateVolumeM3, formatCurrency, formatDate, formatVolume } from "@/lib/utils";
+import { calculateVolumeM3, formatCurrency, formatDateRange, formatVolume } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -126,6 +126,7 @@ export interface PublicPickupScheduleOption {
   postalCode: string | null;
   meetingPoint: string;
   collectionDate: string;
+  collectionEndDate?: string | null;
   startTime: string;
   endTime: string;
 }
@@ -606,7 +607,7 @@ export function NewParcelForm({
                 )}
               </div>
               <p className="text-xs text-slate-600 mt-1">
-                Indiquez votre adresse en France et positionnez le marqueur. Notre équipe organise la collecte sur créneau horaire.
+                Saisissez votre adresse en France et choisissez votre date souhaitée. Notre équipe organise la collecte sur créneau horaire.
               </p>
             </div>
           </button>
@@ -791,7 +792,7 @@ export function NewParcelForm({
                         <div className="font-bold text-[#0F2B5B] flex items-center justify-between gap-1">
                           <span>{sched.city}</span>
                           <span className="text-[10px] font-mono text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded">
-                            {formatDate(sched.collectionDate)}
+                            {formatDateRange(sched.collectionDate, sched.collectionEndDate)}
                           </span>
                         </div>
                         <div className="text-[11px] text-slate-600 line-clamp-1">

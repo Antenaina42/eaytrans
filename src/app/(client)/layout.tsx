@@ -28,7 +28,7 @@ export default async function ClientLayout({
   return (
     <div className="flex min-h-screen bg-[#F8FAFC]">
       <ClientSidebar unreadCount={unreadCount} />
-      <div className="flex flex-1 flex-col min-w-0">
+      <div className="flex flex-1 flex-col min-w-0 lg:pl-68">
         <DashboardHeader mode="client" user={user} unreadCount={unreadCount} />
         <main className="flex-1 w-full mx-auto p-3.5 sm:p-6 lg:p-8 pb-24 lg:pb-8">
           {children}

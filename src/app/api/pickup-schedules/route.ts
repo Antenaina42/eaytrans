@@ -12,7 +12,8 @@ const scheduleSchema = z.object({
   postalCode: z.string().optional().nullable(),
   region: z.string().optional().nullable(),
   meetingPoint: z.string().min(3, "Lieu ou secteur de collecte requis"),
-  collectionDate: z.string().min(1, "Date de collecte requise"),
+  collectionDate: z.string().min(1, "Date de début requise"),
+  collectionEndDate: z.string().optional().nullable(),
   startTime: z.string().min(3, "Heure de début requise"),
   endTime: z.string().min(3, "Heure de fin requise"),
   driverName: z.string().optional().nullable(),
@@ -70,6 +71,15 @@ export async function POST(request: Request) {
     );
   }
 
+  const startDt = new Date(parsed.data.collectionDate);
+  const endDt = parsed.data.collectionEndDate ? new Date(parsed.data.collectionEndDate) : null;
+  if (endDt && endDt.getTime() < startDt.getTime()) {
+    return Response.json(
+      { error: "La date de fin doit être postérieure ou égale à la date de début." },
+      { status: 400 }
+    );
+  }
+
   const created = await prisma.pickupSchedule.create({
     data: {
       title: parsed.data.title.trim(),
@@ -77,7 +87,8 @@ export async function POST(request: Request) {
       postalCode: parsed.data.postalCode?.trim() || null,
       region: parsed.data.region?.trim() || null,
       meetingPoint: parsed.data.meetingPoint.trim(),
-      collectionDate: new Date(parsed.data.collectionDate),
+      collectionDate: startDt,
+      collectionEndDate: endDt,
       startTime: parsed.data.startTime.trim(),
       endTime: parsed.data.endTime.trim(),
       driverName: parsed.data.driverName?.trim() || null,

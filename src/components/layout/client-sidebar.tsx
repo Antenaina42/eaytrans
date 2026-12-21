@@ -102,10 +102,8 @@ export function ClientSidebarNav({
 
 export function ClientSidebar({ unreadCount = 0 }: { unreadCount?: number }) {
   return (
-    <aside className="hidden lg:block w-68 shrink-0 border-r border-slate-200/80">
-      <div className="sticky top-0 h-screen">
-        <ClientSidebarNav unreadCount={unreadCount} />
-      </div>
+    <aside className="hidden lg:flex lg:flex-col fixed inset-y-0 left-0 z-30 w-68 border-r border-slate-200/80 bg-[#091B3A]">
+      <ClientSidebarNav unreadCount={unreadCount} />
     </aside>
   );
 }

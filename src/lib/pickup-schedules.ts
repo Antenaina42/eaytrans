@@ -18,6 +18,7 @@ export async function ensurePickupSchedulesTable(): Promise<void> {
         \`region\` VARCHAR(191) NULL,
         \`meetingPoint\` TEXT NOT NULL,
         \`collectionDate\` DATETIME(3) NOT NULL,
+        \`collectionEndDate\` DATETIME(3) NULL,
         \`startTime\` VARCHAR(191) NOT NULL,
         \`endTime\` VARCHAR(191) NOT NULL,
         \`driverName\` VARCHAR(191) NULL,
@@ -33,6 +34,19 @@ export async function ensurePickupSchedulesTable(): Promise<void> {
         PRIMARY KEY (\`id\`)
       ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
     `);
+    const cols = await prisma.$queryRawUnsafe<{ cnt: number }[]>(`
+      SELECT COUNT(*) AS cnt
+      FROM information_schema.COLUMNS
+      WHERE TABLE_SCHEMA = DATABASE()
+        AND TABLE_NAME = 'pickup_schedules'
+        AND COLUMN_NAME = 'collectionEndDate'
+    `);
+    if (Number(cols?.[0]?.cnt ?? 0) === 0) {
+      await prisma.$executeRawUnsafe(`
+        ALTER TABLE \`pickup_schedules\`
+        ADD COLUMN \`collectionEndDate\` DATETIME(3) NULL AFTER \`collectionDate\`
+      `);
+    }
     scheduleTableReady = true;
   } catch (error) {
     console.error("[ensurePickupSchedulesTable] Unable to auto-create pickup_schedules:", error);

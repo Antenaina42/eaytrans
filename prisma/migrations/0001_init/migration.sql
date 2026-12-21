@@ -232,6 +232,7 @@ CREATE TABLE `pickup_schedules` (
     `region` VARCHAR(191) NULL,
     `meetingPoint` TEXT NOT NULL,
     `collectionDate` DATETIME(3) NOT NULL,
+    `collectionEndDate` DATETIME(3) NULL,
     `startTime` VARCHAR(191) NOT NULL,
     `endTime` VARCHAR(191) NOT NULL,
     `driverName` VARCHAR(191) NULL,

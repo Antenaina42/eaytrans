@@ -70,8 +70,15 @@ export default async function ClientNouveauColisPage({
         defaultCity={dbUser?.clientProfile?.city || ""}
         warehouseInfo={warehouseInfo}
         pickupSchedules={pickupSchedules.map((s) => ({
-          ...s,
+          id: s.id,
+          title: s.title,
+          city: s.city,
+          postalCode: s.postalCode,
+          meetingPoint: s.meetingPoint,
           collectionDate: s.collectionDate.toISOString(),
+          collectionEndDate: s.collectionEndDate ? s.collectionEndDate.toISOString() : null,
+          startTime: s.startTime,
+          endTime: s.endTime,
         }))}
         preselectedScheduleId={scheduleId || null}
         defaultTariff={

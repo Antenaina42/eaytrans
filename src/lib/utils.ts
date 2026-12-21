@@ -71,6 +71,33 @@ export function formatDate(date: Date | string | null | undefined): string {
   }).format(d);
 }
 
+export function formatDateRange(
+  startDate: Date | string | null | undefined,
+  endDate?: Date | string | null | undefined
+): string {
+  if (!startDate) return "—";
+  const start = typeof startDate === "string" ? new Date(startDate) : startDate;
+  if (Number.isNaN(start.getTime())) return "—";
+  if (!endDate) return formatDate(start);
+  const end = typeof endDate === "string" ? new Date(endDate) : endDate;
+  if (Number.isNaN(end.getTime())) return formatDate(start);
+
+  const sameDay =
+    start.getFullYear() === end.getFullYear() &&
+    start.getMonth() === end.getMonth() &&
+    start.getDate() === end.getDate();
+  if (sameDay) return formatDate(start);
+
+  const sameMonthAndYear =
+    start.getFullYear() === end.getFullYear() && start.getMonth() === end.getMonth();
+  if (sameMonthAndYear) {
+    const startDay = new Intl.DateTimeFormat("fr-FR", { day: "2-digit" }).format(start);
+    return `Du ${startDay} au ${formatDate(end)}`;
+  }
+
+  return `Du ${formatDate(start)} au ${formatDate(end)}`;
+}
+
 export function formatDateTime(date: Date | string | null | undefined): string {
   if (!date) return "—";
   const d = typeof date === "string" ? new Date(date) : date;

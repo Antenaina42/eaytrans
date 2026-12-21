@@ -54,6 +54,7 @@ export default async function LandingPage() {
       region: s.region,
       meetingPoint: s.meetingPoint,
       collectionDate: s.collectionDate.toISOString(),
+      collectionEndDate: s.collectionEndDate ? s.collectionEndDate.toISOString() : null,
       startTime: s.startTime,
       endTime: s.endTime,
       driverName: s.driverName,
