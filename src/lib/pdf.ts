@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import prisma from "@/lib/prisma";
+import { getCompanySettingsSafe } from "@/lib/company-settings";
 import { formatDate, formatDateTime, toNumber } from "@/lib/utils";
 import {
   CONTAINER_STATUS_META,
@@ -53,7 +54,7 @@ async function createBaseDocument(params: {
   docType: DocumentKind;
 }) {
   const [settings, template] = await Promise.all([
-    prisma.companySettings.findFirst(),
+    getCompanySettingsSafe(),
     prisma.documentTemplate.findUnique({ where: { type: params.docType } }),
   ]);
 

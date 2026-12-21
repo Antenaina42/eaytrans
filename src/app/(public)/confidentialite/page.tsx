@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import prisma from "@/lib/prisma";
+import { getCompanySettingsSafe } from "@/lib/company-settings";
 import { ShieldCheck } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function ConfidentialitePage() {
-  const settings = await prisma.companySettings.findFirst().catch(() => null);
+  const settings = await getCompanySettingsSafe().catch(() => null);
 
   return (
     <div className="pt-28 pb-20 bg-[#F8FAFC] min-h-[80vh]">
@@ -53,10 +53,10 @@ export default async function ConfidentialitePage() {
             <p>
               Conformément au Règlement (UE) 2016/679, vous disposez d&apos;un droit d&apos;accès, de rectification, de portabilité et d&apos;effacement de vos données. Vous pouvez exercer ces droits depuis votre profil ou en écrivant à{" "}
               <a
-                href={`mailto:${settings?.email || "contact@exportation-plateforme.fr"}`}
+                href={`mailto:${settings?.email || "contact@eaytrans.com"}`}
                 className="font-semibold text-[#0F2B5B] underline"
               >
-                {settings?.email || "contact@exportation-plateforme.fr"}
+                {settings?.email || "contact@eaytrans.com"}
               </a>
               .
             </p>

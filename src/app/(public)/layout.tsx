@@ -1,4 +1,4 @@
-import prisma from "@/lib/prisma";
+import { getCompanySettingsSafe } from "@/lib/company-settings";
 import { PublicHeader } from "@/components/layout/public-header";
 import { PublicFooter } from "@/components/layout/public-footer";
 
@@ -11,7 +11,7 @@ export default async function PublicLayout({
 }) {
   let settings = null;
   try {
-    settings = await prisma.companySettings.findFirst();
+    settings = await getCompanySettingsSafe();
   } catch {
     settings = null;
   }

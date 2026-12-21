@@ -42,7 +42,7 @@ export async function GET(request: Request) {
       status: 200,
       headers: {
         "Content-Type": "application/json",
-        "Content-Disposition": `attachment; filename="exportation-plateforme-audit-${Date.now()}.json"`,
+        "Content-Disposition": `attachment; filename="eay-trans-audit-${Date.now()}.json"`,
       },
     });
   }

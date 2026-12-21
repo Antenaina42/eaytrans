@@ -1,6 +1,7 @@
 import prisma from "@/lib/prisma";
 import { toNumber } from "@/lib/utils";
 import { listPickupSchedulesSafe } from "@/lib/pickup-schedules";
+import { getCompanySettingsSafe } from "@/lib/company-settings";
 import { HeroSection } from "@/components/landing/hero-section";
 import { HowItWorksSection } from "@/components/landing/how-it-works";
 import { ServicesSection } from "@/components/landing/services-section";
@@ -29,7 +30,7 @@ export default async function LandingPage() {
 
   try {
     const [settings, activeContainer, dbTariffs, latestRate, dbSchedules] = await Promise.all([
-      prisma.companySettings.findFirst(),
+      getCompanySettingsSafe(),
       prisma.container.findFirst({
         where: { status: { in: ["CREATED", "LOADING", "FULL"] } },
         orderBy: { updatedAt: "desc" },

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { isStaffRole } from "@/lib/permissions";
 import prisma from "@/lib/prisma";
+import { getCompanySettingsSafe } from "@/lib/company-settings";
 import { serializePrisma } from "@/lib/utils";
 import { getNotificationChannelStatuses } from "@/lib/notifications";
 import { AdminSettingsClient } from "@/components/admin/admin-settings-client";
@@ -18,7 +19,7 @@ export default async function AdminSettingsPage() {
 
   const [settings, warehouses, docTemplates, containerTemplates, channels] =
     await Promise.all([
-      prisma.companySettings.findFirst(),
+      getCompanySettingsSafe(),
       prisma.warehouse.findMany({ include: { locations: { orderBy: { code: "asc" } } } }),
       prisma.documentTemplate.findMany({ orderBy: { type: "asc" } }),
       prisma.containerTemplate.findMany({ orderBy: { capacityM3: "asc" } }),

@@ -70,10 +70,10 @@ async function main() {
     await prisma.companySettings.create({
       data: {
         companyName: "EAY Trans",
-        email: "contact@exportation-plateforme.fr",
+        email: "contact@eaytrans.com",
         phone: "+33 1 84 60 24 10",
         whatsapp: "+33 6 42 18 90 32",
-        website: "https://exportation-plateforme.fr",
+        website: "https://eaytrans.com",
         address: "18 Avenue des Docks Maritimes",
         city: "Gonesse",
         postalCode: "95500",
@@ -107,12 +107,15 @@ async function main() {
     });
   } else if (
     existingSettings.companyName === "Exportation Plateforme" ||
-    existingSettings.companyName === "Exportation Platteforme"
+    existingSettings.companyName === "Exportation Platteforme" ||
+    existingSettings.email === "contact@exportation-plateforme.fr"
   ) {
     await prisma.companySettings.update({
       where: { id: existingSettings.id },
       data: {
         companyName: "EAY Trans",
+        email: "contact@eaytrans.com",
+        website: "https://eaytrans.com",
         legalNotice: "EAY Trans SAS - Hub Logistique France -> Madagascar.",
       },
     });

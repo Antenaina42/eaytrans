@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Mail, MapPin, MessageCircle, Phone, Clock } from "lucide-react";
-import prisma from "@/lib/prisma";
+import { getCompanySettingsSafe } from "@/lib/company-settings";
 import { ContactForm } from "@/components/landing/contact-form";
 
 export const metadata: Metadata = {
@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export default async function ContactPage() {
   let settings = null;
   try {
-    settings = await prisma.companySettings.findFirst();
+    settings = await getCompanySettingsSafe();
   } catch {
     settings = null;
   }
@@ -82,7 +82,7 @@ export default async function ContactPage() {
                 <div>
                   <div className="text-sm font-bold text-[#0F2B5B]">Email</div>
                   <div className="text-sm text-slate-600">
-                    {settings?.email || "contact@exportation-plateforme.fr"}
+                    {settings?.email || "contact@eaytrans.com"}
                   </div>
                 </div>
               </div>

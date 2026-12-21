@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import prisma from "@/lib/prisma";
+import { getCompanySettingsSafe } from "@/lib/company-settings";
 import { FileText } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function ConditionsGeneralesPage() {
-  const settings = await prisma.companySettings.findFirst().catch(() => null);
+  const settings = await getCompanySettingsSafe().catch(() => null);
 
   return (
     <div className="pt-28 pb-20 bg-[#F8FAFC] min-h-[80vh]">

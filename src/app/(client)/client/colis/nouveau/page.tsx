@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
+import { getCompanySettingsSafe } from "@/lib/company-settings";
 import { getCurrentUser } from "@/lib/auth";
 import { toNumber } from "@/lib/utils";
 import { listPickupSchedulesSafe } from "@/lib/pickup-schedules";
@@ -25,7 +26,7 @@ export default async function ClientNouveauColisPage({
         where: { id: user.id },
         include: { clientProfile: true },
       }),
-      prisma.companySettings.findFirst(),
+      getCompanySettingsSafe(),
       prisma.warehouse.findFirst({ where: { isActive: true } }),
       prisma.tariff.findFirst({
         where: { isActive: true },

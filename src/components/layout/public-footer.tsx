@@ -21,7 +21,7 @@ export function PublicFooter({ settings }: { settings?: FooterSettings | null })
     [settings?.address, settings?.postalCode, settings?.city, settings?.country]
       .filter(Boolean)
       .join(", ") || "18 Avenue des Docks Maritimes, 95500 Gonesse, France";
-  const email = settings?.email || "contact@exportation-plateforme.fr";
+  const email = settings?.email || "contact@eaytrans.com";
   const phone = settings?.phone || "+33 1 84 60 24 10";
   const whatsapp = settings?.whatsapp || "+33 6 42 18 90 32";
   const whatsappDigits = whatsapp.replace(/\D/g, "");
