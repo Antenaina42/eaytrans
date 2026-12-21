@@ -4,6 +4,7 @@ import { isStaffRole } from "@/lib/permissions";
 import prisma from "@/lib/prisma";
 import { AdminSidebar } from "@/components/layout/admin-sidebar";
 import { DashboardHeader } from "@/components/layout/dashboard-header";
+import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 
 export const dynamic = "force-dynamic";
 
@@ -44,9 +45,15 @@ export default async function AdminLayout({
           unreadCount={unreadCount}
           pendingParcelsCount={pendingParcelsCount}
         />
-        <main className="flex-1 w-full mx-auto p-4 sm:p-6 lg:p-8">
+        <main className="flex-1 w-full mx-auto p-3.5 sm:p-6 lg:p-8 pb-24 lg:pb-8">
           {children}
         </main>
+        <MobileBottomNav
+          mode="admin"
+          role={user.role}
+          permissions={user.permissions}
+          pendingParcelsCount={pendingParcelsCount}
+        />
       </div>
     </div>
   );

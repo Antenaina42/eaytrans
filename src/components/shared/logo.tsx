@@ -14,10 +14,10 @@ export function BrandLogo({
   compact?: boolean;
 }) {
   return (
-    <Link href={href} className="inline-flex items-center gap-2.5 group shrink-0">
+    <Link href={href} className="inline-flex items-center gap-2.5 group shrink-0 whitespace-nowrap">
       <div
         className={cn(
-          "relative flex size-9 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 shadow-sm",
+          "relative flex size-9 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 shadow-sm shrink-0",
           light
             ? "bg-white/15 border border-white/20 text-white"
             : "bg-gradient-to-br from-[#0F2B5B] to-[#0B4A7D] text-white"
@@ -29,10 +29,10 @@ export function BrandLogo({
         </span>
       </div>
       {!compact && (
-        <div className="flex flex-col leading-none">
+        <div className="flex flex-col leading-none whitespace-nowrap">
           <span
             className={cn(
-              "text-sm sm:text-base font-bold tracking-tight",
+              "text-sm sm:text-base font-bold tracking-tight whitespace-nowrap",
               light ? "text-white" : "text-[#0F2B5B]"
             )}
           >
@@ -40,7 +40,7 @@ export function BrandLogo({
           </span>
           <span
             className={cn(
-              "text-[10px] font-medium tracking-widest uppercase mt-0.5",
+              "text-[10px] font-medium tracking-widest uppercase mt-0.5 whitespace-nowrap",
               light ? "text-sky-300" : "text-sky-600"
             )}
           >

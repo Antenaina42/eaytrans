@@ -218,10 +218,10 @@ export function AdminWarehouseClient({
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-slate-200 gap-6">
+      <div className="flex border-b border-slate-200 gap-6 overflow-x-auto">
         <button
           onClick={() => setActiveTab("awaiting")}
-          className={`pb-3 text-sm font-semibold transition-colors flex items-center gap-2 border-b-2 ${
+          className={`pb-3 text-sm font-semibold transition-colors flex items-center gap-2 border-b-2 whitespace-nowrap shrink-0 touch-manipulation ${
             activeTab === "awaiting"
               ? "border-blue-600 text-blue-600"
               : "border-transparent text-slate-500 hover:text-slate-800"
@@ -236,7 +236,7 @@ export function AdminWarehouseClient({
 
         <button
           onClick={() => setActiveTab("receptions")}
-          className={`pb-3 text-sm font-semibold transition-colors flex items-center gap-2 border-b-2 ${
+          className={`pb-3 text-sm font-semibold transition-colors flex items-center gap-2 border-b-2 whitespace-nowrap shrink-0 touch-manipulation ${
             activeTab === "receptions"
               ? "border-blue-600 text-blue-600"
               : "border-transparent text-slate-500 hover:text-slate-800"
@@ -248,7 +248,7 @@ export function AdminWarehouseClient({
 
         <button
           onClick={() => setActiveTab("locations")}
-          className={`pb-3 text-sm font-semibold transition-colors flex items-center gap-2 border-b-2 ${
+          className={`pb-3 text-sm font-semibold transition-colors flex items-center gap-2 border-b-2 whitespace-nowrap shrink-0 touch-manipulation ${
             activeTab === "locations"
               ? "border-blue-600 text-blue-600"
               : "border-transparent text-slate-500 hover:text-slate-800"
@@ -304,8 +304,49 @@ export function AdminWarehouseClient({
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm text-slate-600">
+            <>
+              {/* Mobile Card View (Awaiting) */}
+              <div className="md:hidden divide-y divide-slate-100">
+                {filteredAwaiting.map((parcel) => (
+                  <div key={parcel.id} className="p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="font-mono text-xs font-bold text-blue-600">
+                          {parcel.reference}
+                        </div>
+                        <div className="font-semibold text-slate-900 text-sm mt-0.5">
+                          {parcel.name || parcel.title}
+                        </div>
+                        <div className="text-xs text-slate-500 mt-0.5">
+                          {parcel.clientProfile?.user?.firstName} {parcel.clientProfile?.user?.lastName}
+                        </div>
+                      </div>
+                      <StatusBadge status={parcel.status} />
+                    </div>
+                    <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600">
+                      <span>
+                        {parcel.lengthCm ?? parcel.declaredLengthCm}×{parcel.widthCm ?? parcel.declaredWidthCm}×
+                        {parcel.heightCm ?? parcel.declaredHeightCm} cm
+                      </span>
+                      <span className="font-semibold text-slate-900">
+                        {formatWeight(parcel.weightKg ?? parcel.declaredWeightKg)} •{" "}
+                        {formatVolume(parcel.volumeM3 ?? parcel.declaredVolumeM3)}
+                      </span>
+                    </div>
+                    <Button
+                      onClick={() => openReceptionModal(parcel)}
+                      className="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold gap-2 touch-manipulation"
+                    >
+                      <Scale className="w-4 h-4" />
+                      Contrôler &amp; Réceptionner
+                    </Button>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table View */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-left text-sm text-slate-600">
                 <thead className="bg-slate-50/80 text-xs font-semibold uppercase text-slate-500 border-b border-slate-200">
                   <tr>
                     <th className="py-3.5 px-4">Réf. Colis</th>
@@ -360,7 +401,8 @@ export function AdminWarehouseClient({
                   ))}
                 </tbody>
               </table>
-            </div>
+              </div>
+            </>
           )}
         </div>
       )}
@@ -376,8 +418,63 @@ export function AdminWarehouseClient({
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm text-slate-600">
+            <>
+              {/* Mobile Card View (Receptions) */}
+              <div className="md:hidden divide-y divide-slate-100">
+                {filteredReceptions.map((rec) => (
+                  <div key={rec.id} className="p-4 space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <Link
+                          href={`/admin/colis/${rec.parcelId}`}
+                          className="font-mono text-xs font-bold text-blue-600"
+                        >
+                          {rec.parcel?.reference}
+                        </Link>
+                        <div className="font-semibold text-slate-900 text-sm mt-0.5">
+                          {rec.parcel?.name || rec.parcel?.title}
+                        </div>
+                        <div className="text-[11px] text-slate-400">
+                          {formatDate(rec.receivedAt)} • {rec.warehouse?.name}
+                        </div>
+                      </div>
+                      <Badge variant="outline" className="text-[10px] shrink-0">
+                        {rec.location?.code || "Zone libre"}
+                      </Badge>
+                    </div>
+                    <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs">
+                      <span className="text-slate-600">{rec.condition || "Conforme"}</span>
+                      <span className="font-semibold text-slate-900">
+                        {formatWeight(rec.measuredWeightKg)} • {formatVolume(rec.measuredVolumeM3)}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2 pt-1">
+                      <a
+                        href={`/api/documents/reception-slip/${rec.parcelId}?download=1`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0F2B5B] px-3 h-10 text-xs font-semibold text-white touch-manipulation"
+                      >
+                        <FileText className="w-4 h-4" />
+                        Attestation Signée PDF
+                      </a>
+                      <a
+                        href={`/api/documents/parcel-sheet/${rec.parcelId}?download=1`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 h-10 text-xs font-semibold text-slate-700 touch-manipulation"
+                      >
+                        <Eye className="w-4 h-4" />
+                        Fiche
+                      </a>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table View */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-left text-sm text-slate-600">
                 <thead className="bg-slate-50/80 text-xs font-semibold uppercase text-slate-500 border-b border-slate-200">
                   <tr>
                     <th className="py-3.5 px-4">Date réception</th>
@@ -473,7 +570,8 @@ export function AdminWarehouseClient({
                   ))}
                 </tbody>
               </table>
-            </div>
+              </div>
+            </>
           )}
         </div>
       )}

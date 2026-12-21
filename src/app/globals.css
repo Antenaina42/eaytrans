@@ -95,9 +95,12 @@
   }
   html {
     scroll-behavior: smooth;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
     @apply font-sans;
   }
   body {
+    overflow-x: hidden;
     @apply bg-background text-foreground antialiased selection:bg-sky-100 selection:text-sky-900;
   }
 }

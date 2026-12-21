@@ -298,12 +298,12 @@ export function AdminPickupsClient({
   return (
     <div className="space-y-6">
       {/* Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-1">
-        <div className="flex gap-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-1">
+        <div className="flex gap-5 overflow-x-auto whitespace-nowrap">
           <button
             type="button"
             onClick={() => setActiveTab("schedules")}
-            className={`pb-3 text-sm font-semibold transition-colors flex items-center gap-2 border-b-2 ${
+            className={`pb-3 text-sm font-semibold transition-colors flex items-center gap-2 border-b-2 whitespace-nowrap shrink-0 touch-manipulation ${
               activeTab === "schedules"
                 ? "border-blue-600 text-blue-600"
                 : "border-transparent text-slate-500 hover:text-slate-800"
@@ -316,7 +316,7 @@ export function AdminPickupsClient({
           <button
             type="button"
             onClick={() => setActiveTab("requests")}
-            className={`pb-3 text-sm font-semibold transition-colors flex items-center gap-2 border-b-2 ${
+            className={`pb-3 text-sm font-semibold transition-colors flex items-center gap-2 border-b-2 whitespace-nowrap shrink-0 touch-manipulation ${
               activeTab === "requests"
                 ? "border-blue-600 text-blue-600"
                 : "border-transparent text-slate-500 hover:text-slate-800"
@@ -331,7 +331,7 @@ export function AdminPickupsClient({
           <Button
             onClick={openNewScheduleModal}
             size="sm"
-            className="bg-[#0F2B5B] hover:bg-[#0B2249] text-white text-xs gap-1.5 mb-2"
+            className="bg-[#0F2B5B] hover:bg-[#0B2249] text-white text-xs gap-1.5 mb-2 w-full sm:w-auto h-10 sm:h-9 touch-manipulation"
           >
             <Plus className="w-4 h-4" />
             Nouveau Programme de Collecte

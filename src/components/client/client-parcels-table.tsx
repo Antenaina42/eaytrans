@@ -67,9 +67,9 @@ export function ClientParcelsTable({ parcels }: { parcels: ClientParcelRow[] }) 
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5">
           <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v || "ALL")}>
-            <SelectTrigger className="w-48 bg-white">
+            <SelectTrigger className="w-full sm:w-48 h-10 bg-white">
               <SelectValue placeholder="Tous les statuts" />
             </SelectTrigger>
             <SelectContent>
@@ -83,7 +83,7 @@ export function ClientParcelsTable({ parcels }: { parcels: ClientParcelRow[] }) 
           </Select>
 
           <Select value={modeFilter} onValueChange={(v) => setModeFilter(v || "ALL")}>
-            <SelectTrigger className="w-44 bg-white">
+            <SelectTrigger className="w-full sm:w-44 h-10 bg-white">
               <SelectValue placeholder="Tous les modes" />
             </SelectTrigger>
             <SelectContent>
@@ -114,8 +114,68 @@ export function ClientParcelsTable({ parcels }: { parcels: ClientParcelRow[] }) 
             </Link>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          <>
+            {/* Mobile Card View */}
+            <div className="md:hidden divide-y divide-slate-100">
+              {filtered.map((p) => (
+                <div key={p.id} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-[#0F2B5B]">
+                        {p.reference}
+                        <DemoBadge isDemo={p.isDemo} />
+                      </div>
+                      <div className="font-semibold text-slate-900 text-sm mt-0.5">
+                        {p.name}
+                      </div>
+                    </div>
+                    <ParcelStatusBadge status={p.status} />
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-2.5 text-xs">
+                    <div>
+                      <span className="text-[10px] text-slate-400 block">Poids</span>
+                      <span className="font-semibold text-slate-800">
+                        {formatWeight(p.actualWeightKg ?? p.weightKg)}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-slate-400 block">Volume</span>
+                      <span className="font-semibold text-slate-800">
+                        {formatVolume(p.actualVolumeM3 ?? p.volumeM3)}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-slate-400 block">Mode</span>
+                      <span className="font-medium text-slate-700 truncate block">
+                        {RECEPTION_MODE_META[p.receptionMode].shortLabel}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href={`/client/colis/${p.id}`}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0F2B5B] px-3 h-10 text-xs font-semibold text-white touch-manipulation"
+                    >
+                      <Eye className="size-4" /> Voir suivi
+                    </Link>
+                    <a
+                      href={`/api/documents/declaration-receipt/${p.id}?download=1`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 h-10 text-xs font-semibold text-slate-700 touch-manipulation"
+                    >
+                      <FileDown className="size-4 text-sky-600" /> PDF
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-sm">
               <thead className="bg-slate-50 border-b text-xs uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="px-4 py-3 text-left">Référence colis</th>
@@ -178,7 +238,8 @@ export function ClientParcelsTable({ parcels }: { parcels: ClientParcelRow[] }) 
                 ))}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
       </div>
     </div>

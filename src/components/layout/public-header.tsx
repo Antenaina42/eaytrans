@@ -18,14 +18,14 @@ import { cn } from "@/lib/utils";
 import { isStaffRole } from "@/lib/permissions";
 
 const NAV_LINKS = [
-  { label: "Accueil", href: "/" },
-  { label: "Programme collectes", href: "/#collectes" },
-  { label: "Nos services", href: "/services" },
-  { label: "Comment ça marche ?", href: "/fonctionnement" },
-  { label: "Nos tarifs", href: "/tarifs" },
-  { label: "Suivi de colis", href: "/suivi" },
-  { label: "FAQ", href: "/faq" },
-  { label: "Contact", href: "/contact" },
+  { label: "Accueil", mobileLabel: "Accueil", href: "/" },
+  { label: "Collectes", mobileLabel: "Programme des collectes", href: "/#collectes" },
+  { label: "Services", mobileLabel: "Nos services", href: "/services" },
+  { label: "Fonctionnement", mobileLabel: "Comment ça marche ?", href: "/fonctionnement" },
+  { label: "Tarifs", mobileLabel: "Nos tarifs", href: "/tarifs" },
+  { label: "Suivi", mobileLabel: "Suivi de colis", href: "/suivi" },
+  { label: "FAQ", mobileLabel: "FAQ", href: "/faq" },
+  { label: "Contact", mobileLabel: "Contact", href: "/contact" },
 ];
 
 export function PublicHeader({
@@ -62,10 +62,10 @@ export function PublicHeader({
           : "glass-header border-b border-slate-200/80 shadow-sm"
       )}
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6 lg:px-8 flex-nowrap">
         <BrandLogo companyName={companyName} light={transparentMode} />
 
-        <nav className="hidden lg:flex items-center gap-1">
+        <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 min-w-0 flex-nowrap">
           {NAV_LINKS.map((item) => {
             const active = pathname === item.href;
             return (
@@ -73,7 +73,7 @@ export function PublicHeader({
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "px-3 py-2 rounded-lg text-sm font-medium transition-colors",
+                  "px-2 xl:px-2.5 py-1.5 rounded-lg text-[13px] xl:text-sm font-medium transition-colors whitespace-nowrap shrink-0",
                   transparentMode
                     ? active
                       ? "bg-white/15 text-white"
@@ -89,13 +89,13 @@ export function PublicHeader({
           })}
         </nav>
 
-        <div className="hidden lg:flex items-center gap-2.5">
+        <div className="hidden lg:flex items-center gap-2 shrink-0 whitespace-nowrap">
           {session?.user ? (
             <Link
               href={dashboardHref}
               className={cn(
-                buttonVariants({ size: "lg" }),
-                "bg-[#0F2B5B] hover:bg-[#0B2249] text-white shadow-sm"
+                buttonVariants({ size: "default" }),
+                "h-9 px-3.5 bg-[#0F2B5B] hover:bg-[#0B2249] text-white shadow-sm whitespace-nowrap shrink-0"
               )}
             >
               <UserCheck className="size-4" />
@@ -106,7 +106,8 @@ export function PublicHeader({
               <Link
                 href="/connexion"
                 className={cn(
-                  buttonVariants({ variant: "outline", size: "lg" }),
+                  buttonVariants({ variant: "outline", size: "default" }),
+                  "h-9 px-3 text-xs xl:text-sm whitespace-nowrap shrink-0",
                   transparentMode
                     ? "border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white"
                     : "border-slate-300 text-[#0F2B5B] hover:bg-slate-50"
@@ -117,19 +118,32 @@ export function PublicHeader({
               <Link
                 href="/inscription"
                 className={cn(
-                  buttonVariants({ size: "lg" }),
-                  "bg-[#F97316] hover:bg-[#EA580C] text-white shadow-sm"
+                  buttonVariants({ size: "default" }),
+                  "h-9 px-3.5 text-xs xl:text-sm bg-[#F97316] hover:bg-[#EA580C] text-white shadow-sm whitespace-nowrap shrink-0"
                 )}
               >
                 Créer un compte
-                <ArrowRight className="size-4" />
+                <ArrowRight className="size-3.5" />
               </Link>
             </>
           )}
         </div>
 
-        {/* Mobile menu */}
-        <div className="lg:hidden">
+        {/* Mobile menu: single line with quick action + drawer trigger */}
+        <div className="lg:hidden flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+          <Link
+            href={session?.user ? dashboardHref : "/connexion"}
+            className={cn(
+              "inline-flex items-center gap-1 rounded-lg px-2.5 h-9 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors touch-manipulation",
+              transparentMode
+                ? "bg-white/15 text-white border border-white/25 hover:bg-white/25"
+                : "bg-[#0F2B5B] text-white hover:bg-[#0B2249]"
+            )}
+          >
+            <UserCheck className="size-3.5" />
+            <span>{session?.user ? "Espace" : "Connexion"}</span>
+          </Link>
+
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger
               render={
@@ -137,6 +151,7 @@ export function PublicHeader({
                   variant="ghost"
                   size="icon-lg"
                   className={cn(
+                    "shrink-0 touch-manipulation",
                     transparentMode ? "text-white hover:bg-white/15" : "text-[#0F2B5B]"
                   )}
                   aria-label="Ouvrir le menu"
@@ -145,7 +160,7 @@ export function PublicHeader({
             >
               <Menu className="size-5" />
             </SheetTrigger>
-            <SheetContent side="right" className="w-80 bg-white">
+            <SheetContent side="right" className="w-[85vw] max-w-80 bg-white overflow-y-auto">
               <SheetHeader className="border-b pb-4">
                 <SheetTitle>
                   <BrandLogo companyName={companyName} />
@@ -158,13 +173,13 @@ export function PublicHeader({
                     href={item.href}
                     onClick={() => setOpen(false)}
                     className={cn(
-                      "px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors",
+                      "px-4 py-3 rounded-xl text-base font-medium transition-colors touch-manipulation",
                       pathname === item.href
                         ? "bg-sky-50 text-[#0F2B5B] font-semibold"
                         : "text-slate-700 hover:bg-slate-100"
                     )}
                   >
-                    {item.label}
+                    {item.mobileLabel}
                   </Link>
                 ))}
                 <div className="mt-4 pt-4 border-t flex flex-col gap-2.5">
@@ -174,7 +189,7 @@ export function PublicHeader({
                       onClick={() => setOpen(false)}
                       className={cn(
                         buttonVariants({ size: "lg" }),
-                        "w-full bg-[#0F2B5B] text-white"
+                        "w-full h-11 bg-[#0F2B5B] text-white"
                       )}
                     >
                       Accéder à mon espace
@@ -186,7 +201,7 @@ export function PublicHeader({
                         onClick={() => setOpen(false)}
                         className={cn(
                           buttonVariants({ variant: "outline", size: "lg" }),
-                          "w-full"
+                          "w-full h-11"
                         )}
                       >
                         Connexion
@@ -196,7 +211,7 @@ export function PublicHeader({
                         onClick={() => setOpen(false)}
                         className={cn(
                           buttonVariants({ size: "lg" }),
-                          "w-full bg-[#F97316] hover:bg-[#EA580C] text-white"
+                          "w-full h-11 bg-[#F97316] hover:bg-[#EA580C] text-white"
                         )}
                       >
                         Créer un compte
